@@ -24,7 +24,11 @@
     compressedPhotoDataUrl: null,
     photoApproxKb: null,
     letterOpen: false,
-    letterEdited: false
+    letterEdited: false,
+    compareOpen: false,
+    compareSpotKey: null,
+    compareBeforeId: null,
+    compareAfterId: null
   };
 
   // DOM references
@@ -72,6 +76,15 @@
   const deleteConfirmText = document.getElementById("delete-confirm-text");
   const btnConfirmDelete = document.getElementById("btn-confirm-delete");
   const btnCancelDelete = document.getElementById("btn-cancel-delete");
+
+  const comparisonSection = document.getElementById("comparison-section");
+  const btnCloseCompare = document.getElementById("btn-close-compare");
+  const compareSpotSelect = document.getElementById("compare-spot-select");
+  const compareBeforeSelect = document.getElementById("compare-before-select");
+  const compareAfterSelect = document.getElementById("compare-after-select");
+  const compareSummaryBox = document.getElementById("compare-summary-box");
+  const compareSideBySide = document.getElementById("compare-side-by-side");
+  const compareAnswersWrap = document.getElementById("compare-answers-wrap");
 
   function t() {
     return TRANSLATIONS[state.lang] || TRANSLATIONS.en;
@@ -143,6 +156,8 @@
 
     if (document.getElementById("page-saved").classList.contains("active")) {
       renderSavedReports();
+    } else if (state.compareOpen) {
+      renderComparisonSection();
     }
   }
 
@@ -415,6 +430,238 @@
     }
   }
 
+  function groupReportsBySpot(reports) {
+    const map = new Map();
+    reports.forEach((rep) => {
+      const display = (rep.locationName || "").trim() || "Unnamed Spot";
+      const key = display.toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, { key, name: display, inspections: [] });
+      }
+      map.get(key).inspections.push(rep);
+    });
+
+    const groups = Array.from(map.values());
+    groups.forEach((g) => {
+      g.inspections.sort((a, b) => {
+        const dateCmp = String(b.checkDate || "").localeCompare(String(a.checkDate || ""));
+        if (dateCmp !== 0) return dateCmp;
+        return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+      });
+    });
+    return groups;
+  }
+
+  function formatInspectionOptionLabel(rep, dict) {
+    const riskName = dict.result.riskNames[rep.riskLevel] || rep.riskLevel;
+    return `${rep.checkDate} — ${rep.score}/18 (${riskName})`;
+  }
+
+  function renderComparisonSection() {
+    const dict = t();
+    const groups = groupReportsBySpot(getSavedReports()).filter((g) => g.inspections.length >= 2);
+
+    if (!state.compareOpen || groups.length === 0) {
+      comparisonSection.hidden = true;
+      state.compareOpen = false;
+      return;
+    }
+
+    comparisonSection.hidden = false;
+
+    if (!state.compareSpotKey || !groups.some((g) => g.key === state.compareSpotKey)) {
+      state.compareSpotKey = groups[0].key;
+    }
+
+    compareSpotSelect.innerHTML = "";
+    groups.forEach((g) => {
+      const opt = document.createElement("option");
+      opt.value = g.key;
+      opt.textContent = g.name;
+      opt.selected = g.key === state.compareSpotKey;
+      compareSpotSelect.appendChild(opt);
+    });
+
+    const activeGroup = groups.find((g) => g.key === state.compareSpotKey) || groups[0];
+    // Sort chronological (oldest -> newest) for Before/After dropdowns
+    const chrono = [...activeGroup.inspections].sort((a, b) => {
+      const d = String(a.checkDate || "").localeCompare(String(b.checkDate || ""));
+      if (d !== 0) return d;
+      return String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
+    });
+
+    if (!state.compareBeforeId || !chrono.some((r) => r.id === state.compareBeforeId)) {
+      state.compareBeforeId = chrono[0].id;
+    }
+    if (!state.compareAfterId || !chrono.some((r) => r.id === state.compareAfterId)) {
+      state.compareAfterId = chrono[chrono.length - 1].id;
+    }
+
+    compareBeforeSelect.innerHTML = "";
+    compareAfterSelect.innerHTML = "";
+    chrono.forEach((rep) => {
+      const label = formatInspectionOptionLabel(rep, dict);
+      const optB = document.createElement("option");
+      optB.value = rep.id;
+      optB.textContent = label;
+      optB.selected = rep.id === state.compareBeforeId;
+      compareBeforeSelect.appendChild(optB);
+
+      const optA = document.createElement("option");
+      optA.value = rep.id;
+      optA.textContent = label;
+      optA.selected = rep.id === state.compareAfterId;
+      compareAfterSelect.appendChild(optA);
+    });
+
+    const beforeRep = chrono.find((r) => r.id === state.compareBeforeId) || chrono[0];
+    const afterRep = chrono.find((r) => r.id === state.compareAfterId) || chrono[chrono.length - 1];
+
+    // Summary box
+    const scoreDiff = afterRep.score - beforeRep.score;
+    let scoreLine = "";
+    let scoreClass = "";
+    if (scoreDiff > 0) {
+      scoreLine = formatStr(dict.saved.scoreWorse, { diff: scoreDiff, before: beforeRep.score, after: afterRep.score });
+      scoreClass = "text-high";
+    } else if (scoreDiff < 0) {
+      scoreLine = formatStr(dict.saved.scoreBetter, { diff: Math.abs(scoreDiff), before: beforeRep.score, after: afterRep.score });
+      scoreClass = "text-low";
+    } else {
+      scoreLine = formatStr(dict.saved.scoreSame, { before: beforeRep.score, after: afterRep.score });
+      scoreClass = "";
+    }
+
+    const beforeRiskText = dict.result.riskNames[beforeRep.riskLevel] || beforeRep.riskLevel;
+    const afterRiskText = dict.result.riskNames[afterRep.riskLevel] || afterRep.riskLevel;
+    const riskLine = formatStr(dict.saved.riskChanged, { before: beforeRiskText, after: afterRiskText });
+
+    compareSummaryBox.innerHTML = "";
+    const sumTitle = document.createElement("h3");
+    sumTitle.textContent = dict.saved.summaryHeading;
+    const sumScoreP = document.createElement("p");
+    sumScoreP.className = scoreClass;
+    sumScoreP.style.fontWeight = "bold";
+    sumScoreP.textContent = scoreLine;
+    const sumRiskP = document.createElement("p");
+    sumRiskP.textContent = riskLine;
+    compareSummaryBox.appendChild(sumTitle);
+    compareSummaryBox.appendChild(sumScoreP);
+    compareSummaryBox.appendChild(sumRiskP);
+
+    // Side-by-side cards (photos, score, risk level)
+    compareSideBySide.innerHTML = "";
+    [
+      { title: dict.saved.beforeLabel, rep: beforeRep },
+      { title: dict.saved.afterLabel, rep: afterRep }
+    ].forEach(({ title, rep }) => {
+      const col = document.createElement("div");
+      col.className = "compare-col-card";
+
+      const h3 = document.createElement("h3");
+      h3.textContent = title;
+
+      const meta = document.createElement("p");
+      meta.className = "muted-note";
+      meta.textContent = `${dict.saved.dateLabel}: ${rep.checkDate} • ${dict.saved.scoreLabel}: ${rep.score}/18`;
+
+      const pill = document.createElement("span");
+      pill.className = `risk-pill risk-${rep.riskLevel.toLowerCase()}`;
+      pill.textContent = dict.result.riskNames[rep.riskLevel] || rep.riskLevel;
+
+      col.appendChild(h3);
+      col.appendChild(meta);
+      col.appendChild(pill);
+
+      if (rep.photoDataUrl) {
+        const img = document.createElement("img");
+        img.className = "compare-photo";
+        img.src = rep.photoDataUrl;
+        img.alt = `${title} - ${rep.checkDate}`;
+        col.appendChild(img);
+      } else {
+        const noImg = document.createElement("p");
+        noImg.className = "muted-note";
+        noImg.style.marginTop = "10px";
+        noImg.textContent = dict.saved.noPhoto;
+        col.appendChild(noImg);
+      }
+
+      compareSideBySide.appendChild(col);
+    });
+
+    // Answers comparison table
+    compareAnswersWrap.innerHTML = "";
+    if (!beforeRep.answers || !afterRep.answers) {
+      const note = document.createElement("p");
+      note.className = "muted-note";
+      note.textContent = dict.saved.legacyNoAnswers;
+      compareAnswersWrap.appendChild(note);
+      return;
+    }
+
+    const table = document.createElement("table");
+    table.className = "scoring-table";
+
+    const thead = document.createElement("thead");
+    const headRow = document.createElement("tr");
+    [dict.saved.colQuestion, dict.saved.colBefore, dict.saved.colAfter, dict.saved.colChange].forEach((h) => {
+      const th = document.createElement("th");
+      th.textContent = h;
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    FIELD_ORDER.forEach((field) => {
+      const bVal = String(beforeRep.answers[field]);
+      const aVal = String(afterRep.answers[field]);
+      const bPts = Number(bVal);
+      const aPts = Number(aVal);
+
+      const bLabel = (dict.result.options[field] && dict.result.options[field][bVal]) || bVal;
+      const aLabel = (dict.result.options[field] && dict.result.options[field][aVal]) || aVal;
+
+      const tr = document.createElement("tr");
+      let statusText = dict.saved.statusSame;
+      let badgeClass = "diff-same";
+      if (aPts > bPts) {
+        statusText = dict.saved.statusWorse;
+        badgeClass = "diff-worse";
+        tr.className = "row-worse";
+      } else if (aPts < bPts) {
+        statusText = dict.saved.statusBetter;
+        badgeClass = "diff-better";
+        tr.className = "row-better";
+      }
+
+      const tdQ = document.createElement("td");
+      tdQ.textContent = dict.result.prompts[field] || field;
+
+      const tdB = document.createElement("td");
+      tdB.textContent = `${bLabel} (${bPts})`;
+
+      const tdA = document.createElement("td");
+      tdA.textContent = `${aLabel} (${aPts})`;
+
+      const tdC = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = `diff-badge ${badgeClass}`;
+      badge.textContent = statusText;
+      tdC.appendChild(badge);
+
+      tr.appendChild(tdQ);
+      tr.appendChild(tdB);
+      tr.appendChild(tdA);
+      tr.appendChild(tdC);
+      tbody.appendChild(tr);
+    });
+
+    table.appendChild(tbody);
+    compareAnswersWrap.appendChild(table);
+  }
+
   function renderSavedReports() {
     const dict = t();
     const reports = getSavedReports();
@@ -427,64 +674,132 @@
       empty.className = "muted-note";
       empty.textContent = dict.saved.emptyText;
       savedReportsList.appendChild(empty);
+      state.compareOpen = false;
+      renderComparisonSection();
       return;
     }
 
-    reports.forEach((report) => {
-      const item = document.createElement("article");
-      item.className = "saved-item";
+    const groups = groupReportsBySpot(reports);
+    groups.forEach((group) => {
+      const spotCard = document.createElement("section");
+      spotCard.className = "spot-group";
 
-      const info = document.createElement("div");
-      info.className = "saved-item-info";
+      const header = document.createElement("div");
+      header.className = "spot-group-header";
 
-      const title = document.createElement("h3");
-      title.textContent = report.locationName;
+      const titleWrap = document.createElement("div");
+      const spotTitle = document.createElement("h3");
+      spotTitle.textContent = group.name;
+      const countMeta = document.createElement("div");
+      countMeta.className = "saved-item-meta";
+      countMeta.textContent = formatStr(dict.saved.inspectionsCount, { count: group.inspections.length });
+      titleWrap.appendChild(spotTitle);
+      titleWrap.appendChild(countMeta);
 
-      const meta = document.createElement("div");
-      meta.className = "saved-item-meta";
-      meta.textContent = `${dict.saved.dateLabel}: ${report.checkDate} • ${dict.saved.scoreLabel}: ${report.score}/18`;
+      const spotActions = document.createElement("div");
+      spotActions.className = "saved-item-actions";
 
-      info.appendChild(title);
-      info.appendChild(meta);
-
-      const actions = document.createElement("div");
-      actions.className = "saved-item-actions";
-
-      const pill = document.createElement("span");
-      pill.className = `risk-pill risk-${report.riskLevel.toLowerCase()}`;
-      pill.textContent = dict.result.riskNames[report.riskLevel] || report.riskLevel;
-
-      const viewBtn = document.createElement("button");
-      viewBtn.type = "button";
-      viewBtn.className = "btn btn-secondary btn-small";
-      viewBtn.textContent = dict.saved.viewBtn;
-      viewBtn.addEventListener("click", () => {
-        renderResult(report, true);
-        showPage("result");
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "btn btn-secondary btn-small";
+      addBtn.textContent = dict.saved.addInspectionBtn;
+      addBtn.addEventListener("click", () => {
+        form.reset();
+        locationInput.value = group.name;
+        dateInput.value = getTodayISO();
+        clearPhotoSelection();
+        formError.hidden = true;
+        showPage("check");
       });
+      spotActions.appendChild(addBtn);
 
-      const delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.className = "btn btn-danger btn-small";
-      delBtn.textContent = dict.saved.deleteBtn;
-      delBtn.addEventListener("click", () => {
-        state.pendingDeleteId = report.id;
-        deleteConfirmText.textContent = formatStr(dict.saved.deleteConfirmText, {
-          location: report.locationName,
-          date: report.checkDate
+      if (group.inspections.length >= 2) {
+        const cmpBtn = document.createElement("button");
+        cmpBtn.type = "button";
+        cmpBtn.className = "btn btn-primary btn-small";
+        cmpBtn.textContent = dict.saved.compareSpotBtn;
+        cmpBtn.addEventListener("click", () => {
+          state.compareOpen = true;
+          state.compareSpotKey = group.key;
+          state.compareBeforeId = null;
+          state.compareAfterId = null;
+          renderComparisonSection();
+          comparisonSection.scrollIntoView({ behavior: "auto", block: "nearest" });
         });
-        deleteConfirmBanner.hidden = false;
-        deleteConfirmBanner.scrollIntoView({ behavior: "auto", block: "nearest" });
+        spotActions.appendChild(cmpBtn);
+      }
+
+      header.appendChild(titleWrap);
+      header.appendChild(spotActions);
+      spotCard.appendChild(header);
+
+      if (group.inspections.length < 2) {
+        const hint = document.createElement("p");
+        hint.className = "muted-note";
+        hint.style.marginBottom = "10px";
+        hint.textContent = dict.saved.needTwoNote;
+        spotCard.appendChild(hint);
+      }
+
+      const listWrap = document.createElement("div");
+      listWrap.className = "spot-inspections";
+
+      group.inspections.forEach((report) => {
+        const item = document.createElement("article");
+        item.className = "saved-item";
+
+        const info = document.createElement("div");
+        info.className = "saved-item-info";
+
+        const meta = document.createElement("div");
+        meta.className = "saved-item-meta";
+        meta.textContent = `${dict.saved.dateLabel}: ${report.checkDate} • ${dict.saved.scoreLabel}: ${report.score}/18`;
+        info.appendChild(meta);
+
+        const actions = document.createElement("div");
+        actions.className = "saved-item-actions";
+
+        const pill = document.createElement("span");
+        pill.className = `risk-pill risk-${report.riskLevel.toLowerCase()}`;
+        pill.textContent = dict.result.riskNames[report.riskLevel] || report.riskLevel;
+
+        const viewBtn = document.createElement("button");
+        viewBtn.type = "button";
+        viewBtn.className = "btn btn-secondary btn-small";
+        viewBtn.textContent = dict.saved.viewBtn;
+        viewBtn.addEventListener("click", () => {
+          renderResult(report, true);
+          showPage("result");
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger btn-small";
+        delBtn.textContent = dict.saved.deleteBtn;
+        delBtn.addEventListener("click", () => {
+          state.pendingDeleteId = report.id;
+          deleteConfirmText.textContent = formatStr(dict.saved.deleteConfirmText, {
+            location: report.locationName,
+            date: report.checkDate
+          });
+          deleteConfirmBanner.hidden = false;
+          deleteConfirmBanner.scrollIntoView({ behavior: "auto", block: "nearest" });
+        });
+
+        actions.appendChild(pill);
+        actions.appendChild(viewBtn);
+        actions.appendChild(delBtn);
+
+        item.appendChild(info);
+        item.appendChild(actions);
+        listWrap.appendChild(item);
       });
 
-      actions.appendChild(pill);
-      actions.appendChild(viewBtn);
-      actions.appendChild(delBtn);
-
-      item.appendChild(info);
-      item.appendChild(actions);
-      savedReportsList.appendChild(item);
+      spotCard.appendChild(listWrap);
+      savedReportsList.appendChild(spotCard);
     });
+
+    renderComparisonSection();
   }
 
   // Event listeners
@@ -682,6 +997,28 @@
   btnCancelDelete.addEventListener("click", () => {
     state.pendingDeleteId = null;
     deleteConfirmBanner.hidden = true;
+  });
+
+  btnCloseCompare.addEventListener("click", () => {
+    state.compareOpen = false;
+    comparisonSection.hidden = true;
+  });
+
+  compareSpotSelect.addEventListener("change", () => {
+    state.compareSpotKey = compareSpotSelect.value;
+    state.compareBeforeId = null;
+    state.compareAfterId = null;
+    renderComparisonSection();
+  });
+
+  compareBeforeSelect.addEventListener("change", () => {
+    state.compareBeforeId = compareBeforeSelect.value;
+    renderComparisonSection();
+  });
+
+  compareAfterSelect.addEventListener("change", () => {
+    state.compareAfterId = compareAfterSelect.value;
+    renderComparisonSection();
   });
 
   window.addEventListener("afterprint", () => {

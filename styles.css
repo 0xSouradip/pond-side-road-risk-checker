@@ -310,6 +310,7 @@ p {
 input[type="text"],
 input[type="date"],
 input[type="file"],
+.select-input,
 .letter-textarea {
   width: 100%;
   padding: 10px 12px;
@@ -323,6 +324,7 @@ input[type="file"],
 
 input[type="text"]:focus,
 input[type="date"]:focus,
+.select-input:focus,
 .letter-textarea:focus {
   outline: 2px solid var(--navy);
   outline-offset: 1px;
@@ -635,6 +637,118 @@ input[type="date"]:focus,
   font-weight: bold;
 }
 
+/* Spot Grouping & Before/After Monsoon Comparison */
+.spot-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  background-color: var(--bg);
+}
+
+.spot-group-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.spot-group-header h3 {
+  margin-bottom: 2px;
+}
+
+.spot-inspections {
+  display: grid;
+  gap: 8px;
+}
+
+.spot-inspections .saved-item {
+  background-color: var(--surface);
+  padding: 12px 14px;
+}
+
+.compare-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.compare-summary-box {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  background-color: var(--bg);
+  margin-bottom: 18px;
+}
+
+.compare-summary-box p:last-child {
+  margin-bottom: 0;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.compare-col-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  background-color: var(--bg);
+}
+
+.compare-col-card h3 {
+  margin-bottom: 8px;
+}
+
+.compare-photo {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-top: 10px;
+}
+
+.diff-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.diff-worse {
+  background-color: #FDF2F2;
+  color: var(--high);
+  border: 1px solid var(--high);
+}
+
+.diff-better {
+  background-color: #F2F8F2;
+  color: var(--low);
+  border: 1px solid var(--low);
+}
+
+.diff-same {
+  background-color: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+tr.row-worse td {
+  background-color: #FDF7F7;
+}
+
+tr.row-better td {
+  background-color: #F6FBF6;
+}
+
 /* How It Works Table */
 .table-wrap {
   overflow-x: auto;
@@ -735,7 +849,9 @@ input[type="date"]:focus,
   .form-row.two-col,
   .options-list.two-col,
   .options-grid-3,
-  .score-summary {
+  .score-summary,
+  .compare-controls,
+  .compare-grid {
     grid-template-columns: 1fr;
   }
 

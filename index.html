@@ -419,6 +419,35 @@
 
         <div id="saved-reports-list" class="saved-list"></div>
       </div>
+
+      <!-- BEFORE & AFTER MONSOON COMPARISON -->
+      <div id="comparison-section" class="card section-block" hidden>
+        <div class="page-head-row">
+          <h2 data-i18n="saved.compareTitle">Before and After Monsoon Comparison</h2>
+          <button type="button" class="btn btn-secondary btn-small" id="btn-close-compare" data-i18n="saved.closeCompareBtn">Close Comparison</button>
+        </div>
+
+        <div class="compare-controls">
+          <div class="field-group">
+            <label for="compare-spot-select" class="field-label" data-i18n="saved.compareSpotLabel">Saved Spot</label>
+            <select id="compare-spot-select" class="select-input"></select>
+          </div>
+          <div class="field-group">
+            <label for="compare-before-select" class="field-label" data-i18n="saved.beforeLabel">Before (Inspection 1)</label>
+            <select id="compare-before-select" class="select-input"></select>
+          </div>
+          <div class="field-group">
+            <label for="compare-after-select" class="field-label" data-i18n="saved.afterLabel">After (Inspection 2)</label>
+            <select id="compare-after-select" class="select-input"></select>
+          </div>
+        </div>
+
+        <div id="compare-summary-box" class="compare-summary-box"></div>
+
+        <div class="compare-grid" id="compare-side-by-side"></div>
+
+        <div id="compare-answers-wrap" class="table-wrap"></div>
+      </div>
     </section>
 
     <!-- HOW IT WORKS PAGE -->

@@ -98,6 +98,11 @@
   const pickerMapEl = document.getElementById("picker-map");
   const spotsMapEl = document.getElementById("spots-map");
   const mapStatusNote = document.getElementById("map-status-note");
+  const leafProgressText = document.getElementById("leaf-progress-text");
+  const leafMarkers = Array.from(document.querySelectorAll(".leaf-marker"));
+  const illusLow = document.getElementById("illus-low");
+  const illusMedium = document.getElementById("illus-medium");
+  const illusHigh = document.getElementById("illus-high");
   const formError = document.getElementById("form-error");
 
   const resultMeta = document.getElementById("result-meta");
@@ -638,6 +643,12 @@ Yours faithfully,
     resultLevelText.textContent = report.riskLevel;
     resultLevelText.className = `score-value text-${levelLower}`;
 
+    if (illusLow && illusMedium && illusHigh) {
+      illusLow.hidden = report.riskLevel !== "Low";
+      illusMedium.hidden = report.riskLevel !== "Medium";
+      illusHigh.hidden = report.riskLevel !== "High";
+    }
+
     if (report.photoDataUrl) {
       resultPhotoImg.src = report.photoDataUrl;
       resultPhotoWrap.hidden = false;
@@ -954,6 +965,7 @@ Yours faithfully,
         dateInput.value = getTodayISO();
         clearPhotoSelection();
         clearPickerCoords();
+        updateLeafProgress();
         formError.hidden = true;
         showPage("check");
       });
@@ -1153,6 +1165,7 @@ Yours faithfully,
       dateInput.value = getTodayISO();
       clearPhotoSelection();
       clearPickerCoords();
+      updateLeafProgress();
       formError.hidden = true;
     }, 0);
   });
@@ -1272,6 +1285,7 @@ Yours faithfully,
     dateInput.value = getTodayISO();
     clearPhotoSelection();
     clearPickerCoords();
+    updateLeafProgress();
     formError.hidden = true;
     showPage("check");
   });
@@ -1329,9 +1343,59 @@ Yours faithfully,
     }
   });
 
+  function updateLeafProgress() {
+    if (!leafProgressText || leafMarkers.length === 0) return;
+    let answered = 0;
+    FIELD_ORDER.forEach((field) => {
+      const checked = Boolean(getSelectedOption(field));
+      if (checked) answered += 1;
+      const marker = leafMarkers.find((el) => el.dataset && el.dataset.q === field);
+      if (marker) marker.classList.toggle("filled", checked);
+    });
+    leafProgressText.textContent = `${answered} / ${FIELD_ORDER.length} answered`;
+  }
+
+  function initHeroParallax() {
+    if (
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const layers = Array.from(document.querySelectorAll(".parallax-layer"));
+    if (layers.length === 0) return;
+
+    let ticking = false;
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (ticking) return;
+        ticking = true;
+        const raf = typeof window.requestAnimationFrame === "function" ? window.requestAnimationFrame : (fn) => fn();
+        raf(() => {
+          const y = Math.min(window.scrollY || 0, 300);
+          layers.forEach((layer) => {
+            const speed = Number((layer.dataset && layer.dataset.speed) || 0);
+            layer.style.transform = `translate3d(0, ${Math.round(y * speed)}px, 0)`;
+          });
+          ticking = false;
+        });
+      },
+      { passive: true }
+    );
+  }
+
+  form.addEventListener("change", (e) => {
+    if (e && e.target && e.target.type === "radio") {
+      updateLeafProgress();
+    }
+  });
+
   // Initialize
   dateInput.value = getTodayISO();
   updateCoordsDisplay();
+  updateLeafProgress();
+  initHeroParallax();
 
   const initialHash = window.location.hash.replace(/^#/, "");
   if (ROUTES[initialHash] && initialHash !== "result") {

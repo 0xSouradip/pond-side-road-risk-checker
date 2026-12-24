@@ -66,6 +66,8 @@
   const btnRemovePhoto = document.getElementById("btn-remove-photo");
   const aiPhotoCheck = document.getElementById("ai-photo-check");
   const aiPhotoResult = document.getElementById("ai-photo-result");
+  const aiModelUploadWrap = document.getElementById("ai-model-upload-wrap");
+  const tmModelFilesInput = document.getElementById("tm-model-files");
   const resultAiNote = document.getElementById("result-ai-note");
   const resultAiText = document.getElementById("result-ai-text");
   const btnUseGps = document.getElementById("btn-use-gps");
@@ -449,6 +451,7 @@
     if (!outcome) return "";
     if (outcome.type === "checking") return dict.check.aiChecking;
     if (outcome.type === "missing") return dict.check.aiMissingModel;
+    if (outcome.type === "bad_files") return dict.check.aiLoadFilesBad;
     if (outcome.type === "error") return dict.check.aiLoadError;
     if (outcome.type === "crack") return formatStr(dict.check.aiPossibleCrack, { pct: outcome.pct });
     if (outcome.type === "no_crack") return formatStr(dict.check.aiNoCrack, { pct: outcome.pct });
@@ -461,9 +464,13 @@
     if (!state.aiPhotoOutcome) {
       aiPhotoCheck.hidden = true;
       aiPhotoResult.textContent = "";
+      if (aiModelUploadWrap) aiModelUploadWrap.hidden = true;
       return;
     }
     aiPhotoResult.textContent = formatAiOutcomeText(state.aiPhotoOutcome);
+    if (aiModelUploadWrap) {
+      aiModelUploadWrap.hidden = !["missing", "bad_files"].includes(state.aiPhotoOutcome.type);
+    }
     aiPhotoCheck.hidden = false;
   }
 
@@ -1165,6 +1172,40 @@
   });
 
   btnRemovePhoto.addEventListener("click", clearPhotoSelection);
+
+  if (tmModelFilesInput) {
+    tmModelFilesInput.addEventListener("change", async () => {
+      const files = Array.from(tmModelFilesInput.files || []);
+      const modelFile = files.find((f) => f.name.toLowerCase() === "model.json");
+      const metaFile = files.find((f) => f.name.toLowerCase() === "metadata.json");
+      const weightsFile = files.find((f) => f.name.toLowerCase().endsWith(".bin"));
+
+      if (!modelFile || !metaFile || !weightsFile) {
+        state.aiPhotoOutcome = { type: "bad_files" };
+        renderAiPhotoBox();
+        return;
+      }
+
+      if (!window.tmImage || typeof window.tmImage.loadFromFiles !== "function") {
+        state.aiPhotoOutcome = { type: "error" };
+        renderAiPhotoBox();
+        return;
+      }
+
+      try {
+        state.aiPhotoOutcome = { type: "checking" };
+        renderAiPhotoBox();
+        state.tmModel = await window.tmImage.loadFromFiles(modelFile, weightsFile, metaFile);
+        state.tmModelMissing = false;
+        if (state.compressedPhotoDataUrl) {
+          await runPhotoAiCheck(photoPreviewImg);
+        }
+      } catch {
+        state.aiPhotoOutcome = { type: "error" };
+        renderAiPhotoBox();
+      }
+    });
+  }
 
   btnUseGps.addEventListener("click", () => {
     const dict = t();

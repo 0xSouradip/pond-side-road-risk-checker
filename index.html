@@ -171,6 +171,10 @@
                 <span id="photo-info-text" class="muted-note"></span>
                 <button type="button" class="btn btn-secondary btn-small" id="btn-remove-photo" data-i18n="check.removePhoto">Remove Photo</button>
               </div>
+              <div id="ai-photo-check" class="ai-check-box" hidden>
+                <p id="ai-photo-result" class="ai-check-result"></p>
+                <p class="muted-note ai-check-disclaimer" data-i18n="check.aiDisclaimer">AI can miss cracks. Check the road yourself.</p>
+              </div>
             </div>
           </div>
 
@@ -372,6 +376,10 @@
         <div id="result-photo-wrap" class="result-photo-wrap" hidden>
           <h2 data-i18n="result.sitePhoto">Site Photo</h2>
           <img id="result-photo-img" alt="Attached road condition photo" />
+          <div id="result-ai-note" class="ai-check-box" hidden>
+            <p id="result-ai-text" class="ai-check-result"></p>
+            <p class="muted-note ai-check-disclaimer" data-i18n="check.aiDisclaimer">AI can miss cracks. Check the road yourself.</p>
+          </div>
         </div>
 
         <div class="result-section">
@@ -601,6 +609,8 @@
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     crossorigin=""
   ></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
   <script src="translations.js"></script>
   <script src="app.js"></script>
 </body>

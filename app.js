@@ -43,7 +43,10 @@
     pickerMap: null,
     pickerMarker: null,
     spotsMap: null,
-    spotsLayer: null
+    spotsLayer: null,
+    tmModel: null,
+    tmModelMissing: false,
+    aiPhotoOutcome: null
   };
 
   // DOM references
@@ -61,6 +64,10 @@
   const photoPreviewImg = document.getElementById("photo-preview-img");
   const photoInfoText = document.getElementById("photo-info-text");
   const btnRemovePhoto = document.getElementById("btn-remove-photo");
+  const aiPhotoCheck = document.getElementById("ai-photo-check");
+  const aiPhotoResult = document.getElementById("ai-photo-result");
+  const resultAiNote = document.getElementById("result-ai-note");
+  const resultAiText = document.getElementById("result-ai-text");
   const btnUseGps = document.getElementById("btn-use-gps");
   const btnClearCoords = document.getElementById("btn-clear-coords");
   const coordsStatus = document.getElementById("coords-status");
@@ -186,6 +193,8 @@
     if (document.getElementById("page-map").classList.contains("active")) {
       renderSpotsMap();
     }
+
+    renderAiPhotoBox();
   }
 
   function updateCoordsDisplay() {
@@ -435,13 +444,116 @@
     });
   }
 
+  function formatAiOutcomeText(outcome) {
+    const dict = t();
+    if (!outcome) return "";
+    if (outcome.type === "checking") return dict.check.aiChecking;
+    if (outcome.type === "missing") return dict.check.aiMissingModel;
+    if (outcome.type === "error") return dict.check.aiLoadError;
+    if (outcome.type === "crack") return formatStr(dict.check.aiPossibleCrack, { pct: outcome.pct });
+    if (outcome.type === "no_crack") return formatStr(dict.check.aiNoCrack, { pct: outcome.pct });
+    if (outcome.type === "not_sure") return formatStr(dict.check.aiNotSure, { pct: outcome.pct });
+    return "";
+  }
+
+  function renderAiPhotoBox() {
+    if (!aiPhotoCheck || !aiPhotoResult) return;
+    if (!state.aiPhotoOutcome) {
+      aiPhotoCheck.hidden = true;
+      aiPhotoResult.textContent = "";
+      return;
+    }
+    aiPhotoResult.textContent = formatAiOutcomeText(state.aiPhotoOutcome);
+    aiPhotoCheck.hidden = false;
+  }
+
+  function classifyPredictions(predictions) {
+    if (!Array.isArray(predictions) || predictions.length === 0) {
+      return { type: "error" };
+    }
+    const sorted = [...predictions].sort((a, b) => b.probability - a.probability);
+    const top = sorted[0];
+    const pct = Math.round((top.probability || 0) * 100);
+    if ((top.probability || 0) < 0.7) {
+      return { type: "not_sure", pct };
+    }
+    const name = String(top.className || "").trim().toLowerCase();
+    if (/no[\s_-]*crack/.test(name)) {
+      return { type: "no_crack", pct };
+    }
+    if (/crack/.test(name)) {
+      return { type: "crack", pct };
+    }
+    return { type: "not_sure", pct };
+  }
+
+  async function loadTeachableModel() {
+    if (state.tmModel) return { model: state.tmModel };
+    if (state.tmModelMissing) return { missing: true };
+    if (!window.tmImage || typeof window.tmImage.load !== "function") {
+      return { error: true };
+    }
+
+    const candidates = [
+      "./model/",
+      "./tm-my-image-model/",
+      "./"
+    ];
+
+    for (const base of candidates) {
+      const modelUrl = `${base}model.json`;
+      const metaUrl = `${base}metadata.json`;
+      try {
+        if (typeof fetch === "function") {
+          const res = await fetch(modelUrl, { method: "GET" });
+          if (!res.ok) continue;
+        }
+        const model = await window.tmImage.load(modelUrl, metaUrl);
+        state.tmModel = model;
+        return { model };
+      } catch {
+        // Try next candidate path
+      }
+    }
+
+    state.tmModelMissing = true;
+    return { missing: true };
+  }
+
+  async function runPhotoAiCheck(imgEl) {
+    state.aiPhotoOutcome = { type: "checking" };
+    renderAiPhotoBox();
+
+    const loaded = await loadTeachableModel();
+    if (loaded.missing) {
+      state.aiPhotoOutcome = { type: "missing" };
+      renderAiPhotoBox();
+      return;
+    }
+    if (!loaded.model) {
+      state.aiPhotoOutcome = { type: "error" };
+      renderAiPhotoBox();
+      return;
+    }
+
+    try {
+      const predictions = await loaded.model.predict(imgEl);
+      state.aiPhotoOutcome = classifyPredictions(predictions);
+    } catch {
+      state.aiPhotoOutcome = { type: "error" };
+    }
+    renderAiPhotoBox();
+  }
+
   function clearPhotoSelection() {
     state.compressedPhotoDataUrl = null;
     state.photoApproxKb = null;
+    state.aiPhotoOutcome = null;
     photoInput.value = "";
     photoPreviewImg.removeAttribute("src");
     photoPreviewWrap.hidden = true;
     photoInfoText.textContent = "";
+    renderAiPhotoBox();
   }
 
   function getSelectedOption(name) {
@@ -539,6 +651,11 @@
       reasons: [],
       suggestedAction: dict.result.actions[riskLevel],
       photoDataUrl: state.compressedPhotoDataUrl || null,
+      aiPhotoOutcome:
+        state.aiPhotoOutcome &&
+        ["crack", "no_crack", "not_sure"].includes(state.aiPhotoOutcome.type)
+          ? state.aiPhotoOutcome
+          : null,
       lat: state.selectedCoords ? state.selectedCoords.lat : null,
       lng: state.selectedCoords ? state.selectedCoords.lng : null,
       createdAt: new Date().toISOString()
@@ -569,9 +686,18 @@
     if (report.photoDataUrl) {
       resultPhotoImg.src = report.photoDataUrl;
       resultPhotoWrap.hidden = false;
+      if (report.aiPhotoOutcome) {
+        resultAiText.textContent = formatAiOutcomeText(report.aiPhotoOutcome);
+        resultAiNote.hidden = false;
+      } else {
+        resultAiText.textContent = "";
+        resultAiNote.hidden = true;
+      }
     } else {
       resultPhotoImg.removeAttribute("src");
       resultPhotoWrap.hidden = true;
+      resultAiText.textContent = "";
+      resultAiNote.hidden = true;
     }
 
     const localizedReasons = buildLocalizedReasons(report);
@@ -1030,6 +1156,7 @@
       state.photoApproxKb = Math.round((compressed.length * 3) / 4 / 1024);
       photoInfoText.textContent = formatStr(t().check.photoCompressedInfo, { kb: state.photoApproxKb });
       photoPreviewWrap.hidden = false;
+      runPhotoAiCheck(photoPreviewImg);
     } catch (err) {
       clearPhotoSelection();
       formError.textContent = err.message || t().check.errPhoto;

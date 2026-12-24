@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -12,28 +12,20 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a href="#home" class="brand" data-nav="home" data-i18n="brand">Pond-side Road Risk Checker</a>
+      <a href="#home" class="brand" data-nav="home">Pond-side Road Risk Checker</a>
 
-      <div class="header-controls">
-        <div class="lang-switch" role="group" aria-label="Language selector">
-          <button type="button" class="lang-btn active" data-lang="en">English</button>
-          <button type="button" class="lang-btn" data-lang="bn">বাংলা</button>
-          <button type="button" class="lang-btn" data-lang="hi">हिन्दी</button>
-        </div>
-
-        <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="main-nav"
-          aria-label="Toggle navigation" data-i18n="menuBtn">
-          Menu
-        </button>
-      </div>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="main-nav"
+        aria-label="Toggle navigation">
+        Menu
+      </button>
 
       <nav class="main-nav" id="main-nav" aria-label="Primary">
-        <a href="#home" class="nav-link" data-nav="home" data-i18n="nav.home">Home</a>
-        <a href="#check" class="nav-link" data-nav="check" data-i18n="nav.check">Check Road</a>
-        <a href="#saved" class="nav-link" data-nav="saved" data-i18n="nav.saved">Saved Reports</a>
-        <a href="#map" class="nav-link" data-nav="map" data-i18n="nav.map">Map</a>
-        <a href="#how-it-works" class="nav-link" data-nav="how-it-works" data-i18n="nav.howItWorks">How It Works</a>
-        <a href="#about" class="nav-link" data-nav="about" data-i18n="nav.about">About</a>
+        <a href="#home" class="nav-link" data-nav="home">Home</a>
+        <a href="#check" class="nav-link" data-nav="check">Check Road</a>
+        <a href="#saved" class="nav-link" data-nav="saved">Saved Reports</a>
+        <a href="#map" class="nav-link" data-nav="map">Map</a>
+        <a href="#how-it-works" class="nav-link" data-nav="how-it-works">How It Works</a>
+        <a href="#about" class="nav-link" data-nav="about">About</a>
       </nav>
     </div>
   </header>
@@ -42,35 +34,35 @@
     <!-- HOME PAGE -->
     <section id="page-home" class="page active" aria-labelledby="home-title">
       <div class="card hero-card">
-        <h1 id="home-title" data-i18n="home.title">Pond-side Road Risk Checker</h1>
-        <p class="lead" data-i18n="home.lead">
+        <h1 id="home-title">Pond-side Road Risk Checker</h1>
+        <p class="lead">
           A simple field screening tool to spot village roads next to ponds that may crack, sink, or slip into the
           water.
         </p>
         <div class="hero-actions">
-          <button type="button" class="btn btn-primary" id="btn-start-check" data-i18n="home.cta">Check a Road</button>
+          <button type="button" class="btn btn-primary" id="btn-start-check">Check a Road</button>
         </div>
       </div>
 
       <section class="section-block" aria-labelledby="steps-heading">
-        <h2 id="steps-heading" data-i18n="home.stepsHeading">Three Simple Steps</h2>
+        <h2 id="steps-heading">Three Simple Steps</h2>
         <div class="steps-grid">
           <article class="card step-card">
-            <div class="step-number" data-i18n="home.step1Label">Step 1</div>
-            <h3 data-i18n="home.step1Title">Observe</h3>
-            <p data-i18n="home.step1Desc">Walk safely along the road edge and look at the distance to the water, bank
+            <div class="step-number">Step 1</div>
+            <h3>Observe</h3>
+            <p>Walk safely along the road edge and look at the distance to the water, bank
               slope, cracks, and soil washout.</p>
           </article>
           <article class="card step-card">
-            <div class="step-number" data-i18n="home.step2Label">Step 2</div>
-            <h3 data-i18n="home.step2Title">Enter</h3>
-            <p data-i18n="home.step2Desc">Fill in the seven field questions, add a location name, and attach an optional
+            <div class="step-number">Step 2</div>
+            <h3>Enter</h3>
+            <p>Fill in the seven field questions, add a location name, and attach an optional
               photo for your record.</p>
           </article>
           <article class="card step-card">
-            <div class="step-number" data-i18n="home.step3Label">Step 3</div>
-            <h3 data-i18n="home.step3Title">Get Result</h3>
-            <p data-i18n="home.step3Desc">See the Low, Medium, or High risk rating, what added points, suggested next
+            <div class="step-number">Step 3</div>
+            <h3>Get Result</h3>
+            <p>See the Low, Medium, or High risk rating, what added points, suggested next
               steps, and save or print the report.</p>
           </article>
         </div>
@@ -78,8 +70,8 @@
 
       <section class="section-block" aria-labelledby="diagram-heading">
         <div class="card">
-          <h2 id="diagram-heading" data-i18n="home.diagramHeading">Road, Bank, and Pond Cross-Section</h2>
-          <p class="muted-note" data-i18n="home.diagramNote">
+          <h2 id="diagram-heading">Road, Bank, and Pond Cross-Section</h2>
+          <p class="muted-note">
             Roads beside ponds weaken when water eats away the bottom of the bank, heavy rain soaks the soil, or heavy
             vehicles travel close to the edge.
           </p>
@@ -104,32 +96,28 @@
               <polygon points="245,68 253,64 253,72" fill="#1F3A5F" />
               <polygon points="335,68 327,64 327,72" fill="#1F3A5F" />
               <text x="290" y="58" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#1F3A5F"
-                font-weight="bold" data-i18n="home.svgDistance">
+                font-weight="bold">
                 Distance to water
               </text>
 
               <text x="142" y="84" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#222222"
-                font-weight="bold" data-i18n="home.svgRoad">
+                font-weight="bold">
                 Village Road
               </text>
-              <text x="220" y="136" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#B3261E"
-                data-i18n="home.svgCracks">
+              <text x="220" y="136" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#B3261E">
                 Edge cracks
               </text>
-              <text x="315" y="132" text-anchor="start" font-family="Arial, sans-serif" font-size="12" fill="#222222"
-                data-i18n="home.svgSlope">
+              <text x="315" y="132" text-anchor="start" font-family="Arial, sans-serif" font-size="12" fill="#222222">
                 Bank slope
               </text>
               <text x="515" y="156" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#1F3A5F"
-                font-weight="bold" data-i18n="home.svgPond">
+                font-weight="bold">
                 Pond Water
               </text>
-              <text x="415" y="232" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#222222"
-                data-i18n="home.svgToe">
+              <text x="415" y="232" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#222222">
                 Bank bottom / toe protection
               </text>
-              <text x="140" y="232" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#555555"
-                data-i18n="home.svgSoil">
+              <text x="140" y="232" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#555555">
                 Soil / Embankment
               </text>
             </svg>
@@ -141,65 +129,63 @@
     <!-- CHECK ROAD PAGE -->
     <section id="page-check" class="page" aria-labelledby="check-title" hidden>
       <div class="card">
-        <h1 id="check-title" data-i18n="check.title">Check a Road</h1>
-        <p class="muted-note" data-i18n="check.intro">
+        <h1 id="check-title">Check a Road</h1>
+        <p class="muted-note">
           Complete all details and questions below based on what you can safely observe from solid ground.
         </p>
 
         <form id="road-check-form" novalidate>
           <div class="form-row two-col">
             <div class="field-group">
-              <label for="location-name" class="field-label"><span data-i18n="check.locationLabel">Location Name</span>
+              <label for="location-name" class="field-label"><span>Location Name</span>
                 <span class="required-mark">*</span></label>
-              <p class="help-text" data-i18n="check.locationHelp">Village, road name, or nearest landmark (for example:
+              <p class="help-text">Village, road name, or nearest landmark (for example:
                 North Pond Road, Ward 3).</p>
               <input type="text" id="location-name" name="locationName" required maxlength="120"
-                placeholder="e.g., East Pond Bund Road" data-i18n-placeholder="check.locationPlaceholder" />
+                placeholder="e.g., East Pond Bund Road" />
             </div>
 
             <div class="field-group">
-              <label for="check-date" class="field-label"><span data-i18n="check.dateLabel">Date</span> <span
+              <label for="check-date" class="field-label"><span>Date</span> <span
                   class="required-mark">*</span></label>
-              <p class="help-text" data-i18n="check.dateHelp">Date of your road observation.</p>
+              <p class="help-text">Date of your road observation.</p>
               <input type="date" id="check-date" name="checkDate" required />
             </div>
           </div>
 
           <div class="field-group photo-field">
-            <label for="road-photo" class="field-label" data-i18n="check.photoLabel">Photo (Optional)</label>
-            <p class="help-text" data-i18n="check.photoHelp">For your saved or printed report only. Adding a photo does
+            <label for="road-photo" class="field-label">Photo (Optional)</label>
+            <p class="help-text">For your saved or printed report only. Adding a photo does
               not change the risk score.</p>
             <input type="file" id="road-photo" name="roadPhoto" accept="image/*" />
             <div id="photo-preview-wrap" class="photo-preview-wrap" hidden>
               <img id="photo-preview-img" alt="Selected road condition preview" />
               <div class="photo-preview-meta">
                 <span id="photo-info-text" class="muted-note"></span>
-                <button type="button" class="btn btn-secondary btn-small" id="btn-remove-photo"
-                  data-i18n="check.removePhoto">Remove Photo</button>
+                <button type="button" class="btn btn-secondary btn-small" id="btn-remove-photo">Remove Photo</button>
               </div>
               <div id="ai-photo-check" class="ai-check-box" hidden>
                 <p id="ai-photo-result" class="ai-check-result"></p>
                 <div id="ai-model-upload-wrap" class="ai-model-upload" hidden>
-                  <label for="tm-model-files" class="help-text" data-i18n="check.aiLoadFilesLabel">Or select your Teachable Machine files (model.json, metadata.json, weights.bin):</label>
+                  <label for="tm-model-files" class="help-text">Or select your Teachable Machine files (model.json, metadata.json, weights.bin):</label>
                   <input type="file" id="tm-model-files" multiple accept=".json,.bin" />
                 </div>
-                <p class="muted-note ai-check-disclaimer" data-i18n="check.aiDisclaimer">AI can miss cracks. Check the road yourself.</p>
+                <p class="muted-note ai-check-disclaimer">AI can miss cracks. Check the road yourself.</p>
               </div>
             </div>
           </div>
 
           <div class="field-group">
-            <label class="field-label" data-i18n="check.mapPickerLabel">Pin Location on Map (Optional)</label>
-            <p class="help-text" data-i18n="check.mapPickerHelp">
+            <label class="field-label">Pin Location on Map (Optional)</label>
+            <p class="help-text">
               Use your current GPS location or tap on the map to mark this road spot. Reports without a map pin still
               work.
             </p>
             <div class="coords-row">
-              <button type="button" class="btn btn-secondary btn-small" id="btn-use-gps" data-i18n="check.useGpsBtn">Use
+              <button type="button" class="btn btn-secondary btn-small" id="btn-use-gps">Use
                 my current location</button>
-              <button type="button" class="btn btn-secondary btn-small" id="btn-clear-coords" hidden
-                data-i18n="check.clearCoordsBtn">Clear Pin</button>
-              <span id="coords-status" class="muted-note" data-i18n="check.coordsNone">No map pin selected.</span>
+              <button type="button" class="btn btn-secondary btn-small" id="btn-clear-coords" hidden>Clear Pin</button>
+              <span id="coords-status" class="muted-note">No map pin selected.</span>
             </div>
             <div id="picker-map" class="picker-map-box" aria-label="Map picker"></div>
           </div>
@@ -208,24 +194,23 @@
 
           <!-- Question 1 -->
           <fieldset class="question-block">
-            <legend><span data-i18n="check.q1Legend">1. Distance from road edge to water</span> <span
+            <legend><span>1. Distance from road edge to water</span> <span
                 class="required-mark">*</span></legend>
-            <p class="help-text" data-i18n="check.q1Help">Measure or estimate the horizontal gap between the outer road
+            <p class="help-text">Measure or estimate the horizontal gap between the outer road
               edge and the pond water line.</p>
             <div class="options-list">
               <label class="option-card">
                 <input type="radio" name="distance" value="0" data-label="Over 3 m" required />
-                <span><strong data-i18n="check.q1Opt0Title">Over 3 m</strong> <span data-i18n="check.q1Opt0Desc">(wide
+                <span><strong>Over 3 m</strong> <span>(wide
                     strip of ground between road and water)</span></span>
               </label>
               <label class="option-card">
                 <input type="radio" name="distance" value="2" data-label="1 to 3 m" />
-                <span><strong data-i18n="check.q1Opt2Title">1 to 3 m</strong> <span
-                    data-i18n="check.q1Opt2Desc">(moderate margin between road and water)</span></span>
+                <span><strong>1 to 3 m</strong> <span>(moderate margin between road and water)</span></span>
               </label>
               <label class="option-card">
                 <input type="radio" name="distance" value="3" data-label="Under 1 m" />
-                <span><strong data-i18n="check.q1Opt3Title">Under 1 m</strong> <span data-i18n="check.q1Opt3Desc">(water
+                <span><strong>Under 1 m</strong> <span>(water
                     is very close to the road edge)</span></span>
               </label>
             </div>
@@ -233,8 +218,8 @@
 
           <!-- Question 2 -->
           <fieldset class="question-block">
-            <legend><span data-i18n="check.q2Legend">2. Bank slope</span> <span class="required-mark">*</span></legend>
-            <p class="help-text" data-i18n="check.q2Help">Look at how steeply the ground drops from the road edge down
+            <legend><span>2. Bank slope</span> <span class="required-mark">*</span></legend>
+            <p class="help-text">Look at how steeply the ground drops from the road edge down
               into the pond.</p>
             <div class="options-grid-3">
               <label class="option-card slope-card">
@@ -246,8 +231,7 @@
                   <rect x="12" y="20" width="32" height="5" fill="#5A5E63" />
                   <polygon points="108,52 152,52 152,62 128,62" fill="#D4E4F0" stroke="#1F3A5F" stroke-width="1" />
                 </svg>
-                <span><strong data-i18n="check.q2Opt0Title">Gentle</strong><br /><span
-                    data-i18n="check.q2Opt0Desc">Gradual, easy slope</span></span>
+                <span><strong>Gentle</strong><br /><span>Gradual, easy slope</span></span>
               </label>
 
               <label class="option-card slope-card">
@@ -259,8 +243,7 @@
                   <rect x="12" y="20" width="40" height="5" fill="#5A5E63" />
                   <polygon points="86,52 152,52 152,62 98,62" fill="#D4E4F0" stroke="#1F3A5F" stroke-width="1" />
                 </svg>
-                <span><strong data-i18n="check.q2Opt2Title">Medium</strong><br /><span
-                    data-i18n="check.q2Opt2Desc">Noticeable angled drop</span></span>
+                <span><strong>Medium</strong><br /><span>Noticeable angled drop</span></span>
               </label>
 
               <label class="option-card slope-card">
@@ -272,52 +255,49 @@
                   <rect x="12" y="20" width="46" height="5" fill="#5A5E63" />
                   <polygon points="68,52 152,52 152,62 72,62" fill="#D4E4F0" stroke="#1F3A5F" stroke-width="1" />
                 </svg>
-                <span><strong data-i18n="check.q2Opt3Title">Steep</strong><br /><span
-                    data-i18n="check.q2Opt3Desc">Nearly vertical drop</span></span>
+                <span><strong>Steep</strong><br /><span>Nearly vertical drop</span></span>
               </label>
             </div>
           </fieldset>
 
           <!-- Question 3 -->
           <fieldset class="question-block">
-            <legend><span data-i18n="check.q3Legend">3. Cracks or sinking on the road</span> <span
+            <legend><span>3. Cracks or sinking on the road</span> <span
                 class="required-mark">*</span></legend>
-            <p class="help-text" data-i18n="check.q3Help">Check the road surface and shoulder near the pond for cracks,
+            <p class="help-text">Check the road surface and shoulder near the pond for cracks,
               settling, or uneven dips.</p>
             <div class="options-list">
               <label class="option-card">
                 <input type="radio" name="cracks" value="0" data-label="None" required />
-                <span><strong data-i18n="check.q3Opt0Title">None</strong> <span data-i18n="check.q3Opt0Desc">(road
+                <span><strong>None</strong> <span>(road
                     surface and edge look even and intact)</span></span>
               </label>
               <label class="option-card">
                 <input type="radio" name="cracks" value="2" data-label="Thin cracks" />
-                <span><strong data-i18n="check.q3Opt2Title">Thin cracks</strong> <span
-                    data-i18n="check.q3Opt2Desc">(hairline or narrow surface cracks)</span></span>
+                <span><strong>Thin cracks</strong> <span>(hairline or narrow surface cracks)</span></span>
               </label>
               <label class="option-card">
                 <input type="radio" name="cracks" value="4" data-label="Wide cracks or sinking" />
-                <span><strong data-i18n="check.q3Opt4Title">Wide cracks or sinking</strong> <span
-                    data-i18n="check.q3Opt4Desc">(open gaps, dropped edge, or slumped pavement)</span></span>
+                <span><strong>Wide cracks or sinking</strong> <span>(open gaps, dropped edge, or slumped pavement)</span></span>
               </label>
             </div>
           </fieldset>
 
           <!-- Question 4 -->
           <fieldset class="question-block">
-            <legend><span data-i18n="check.q4Legend">4. Soil washed away at bank bottom</span> <span
+            <legend><span>4. Soil washed away at bank bottom</span> <span
                 class="required-mark">*</span></legend>
-            <p class="help-text" data-i18n="check.q4Help">Check if water has undercut or eaten away soil near the
+            <p class="help-text">Check if water has undercut or eaten away soil near the
               waterline, leaving an overhang.</p>
             <div class="options-list two-col">
               <label class="option-card">
                 <input type="radio" name="washout" value="0" data-label="No" required />
-                <span><strong data-i18n="check.q4Opt0Title">No</strong> <span data-i18n="check.q4Opt0Desc">(bank bottom
+                <span><strong>No</strong> <span>(bank bottom
                     looks solid)</span></span>
               </label>
               <label class="option-card">
                 <input type="radio" name="washout" value="3" data-label="Yes" />
-                <span><strong data-i18n="check.q4Opt3Title">Yes</strong> <span data-i18n="check.q4Opt3Desc">(soil eroded
+                <span><strong>Yes</strong> <span>(soil eroded
                     or undercut at the bottom)</span></span>
               </label>
             </div>
@@ -325,24 +305,24 @@
 
           <!-- Question 5 -->
           <fieldset class="question-block">
-            <legend><span data-i18n="check.q5Legend">5. Bank protection</span> <span class="required-mark">*</span>
+            <legend><span>5. Bank protection</span> <span class="required-mark">*</span>
             </legend>
-            <p class="help-text" data-i18n="check.q5Help">Look for stone pitching, retaining wall, bamboo/wooden piling,
+            <p class="help-text">Look for stone pitching, retaining wall, bamboo/wooden piling,
               or thick grass holding the bank.</p>
             <div class="options-list">
               <label class="option-card">
                 <input type="radio" name="protection" value="0" data-label="Good" required />
-                <span><strong data-i18n="check.q5Opt0Title">Good</strong> <span data-i18n="check.q5Opt0Desc">(intact
+                <span><strong>Good</strong> <span>(intact
                     wall, stones, or dense roots holding the soil)</span></span>
               </label>
               <label class="option-card">
                 <input type="radio" name="protection" value="1" data-label="Damaged" />
-                <span><strong data-i18n="check.q5Opt1Title">Damaged</strong> <span data-i18n="check.q5Opt1Desc">(broken
+                <span><strong>Damaged</strong> <span>(broken
                     wall, loose stones, or patchy cover)</span></span>
               </label>
               <label class="option-card">
                 <input type="radio" name="protection" value="2" data-label="None" />
-                <span><strong data-i18n="check.q5Opt2Title">None</strong> <span data-i18n="check.q5Opt2Desc">(bare soil
+                <span><strong>None</strong> <span>(bare soil
                     exposed directly to pond water)</span></span>
               </label>
             </div>
@@ -350,37 +330,37 @@
 
           <!-- Question 6 -->
           <fieldset class="question-block">
-            <legend><span data-i18n="check.q6Legend">6. Recent heavy rain</span> <span class="required-mark">*</span>
+            <legend><span>6. Recent heavy rain</span> <span class="required-mark">*</span>
             </legend>
-            <p class="help-text" data-i18n="check.q6Help">Has the area had heavy rain or rising pond water in the last
+            <p class="help-text">Has the area had heavy rain or rising pond water in the last
               few days?</p>
             <div class="options-list two-col">
               <label class="option-card">
                 <input type="radio" name="rain" value="0" data-label="No" required />
-                <span><strong data-i18n="check.q6Opt0Title">No</strong></span>
+                <span><strong>No</strong></span>
               </label>
               <label class="option-card">
                 <input type="radio" name="rain" value="2" data-label="Yes" />
-                <span><strong data-i18n="check.q6Opt2Title">Yes</strong></span>
+                <span><strong>Yes</strong></span>
               </label>
             </div>
           </fieldset>
 
           <!-- Question 7 -->
           <fieldset class="question-block">
-            <legend><span data-i18n="check.q7Legend">7. Heavy vehicles use the road</span> <span
+            <legend><span>7. Heavy vehicles use the road</span> <span
                 class="required-mark">*</span></legend>
-            <p class="help-text" data-i18n="check.q7Help">Do tractors, trucks, buses, or loaded tippers regularly pass
+            <p class="help-text">Do tractors, trucks, buses, or loaded tippers regularly pass
               near this edge?</p>
             <div class="options-list two-col">
               <label class="option-card">
                 <input type="radio" name="vehicles" value="0" data-label="No" required />
-                <span><strong data-i18n="check.q7Opt0Title">No</strong> <span data-i18n="check.q7Opt0Desc">(mostly
+                <span><strong>No</strong> <span>(mostly
                     pedestrians, cycles, or light two-wheelers)</span></span>
               </label>
               <label class="option-card">
                 <input type="radio" name="vehicles" value="1" data-label="Yes" />
-                <span><strong data-i18n="check.q7Opt1Title">Yes</strong> <span data-i18n="check.q7Opt1Desc">(tractors,
+                <span><strong>Yes</strong> <span>(tractors,
                     trucks, or buses use the road)</span></span>
               </label>
             </div>
@@ -389,8 +369,8 @@
           <div id="form-error" class="alert-box alert-error" role="alert" hidden></div>
 
           <div class="form-actions">
-            <button type="submit" class="btn btn-primary" data-i18n="check.submitBtn">Calculate Risk Result</button>
-            <button type="reset" class="btn btn-secondary" id="btn-reset-form" data-i18n="check.resetBtn">Clear
+            <button type="submit" class="btn btn-primary">Calculate Risk Result</button>
+            <button type="reset" class="btn btn-secondary" id="btn-reset-form">Clear
               Form</button>
           </div>
         </form>
@@ -403,45 +383,45 @@
         <div class="result-header">
           <div>
             <p class="eyebrow" id="result-meta"></p>
-            <h1 id="result-title" data-i18n="result.title">Road Risk Assessment Result</h1>
+            <h1 id="result-title">Road Risk Assessment Result</h1>
           </div>
           <div class="risk-badge" id="result-risk-badge">LOW RISK</div>
         </div>
 
         <div class="score-summary">
           <div class="score-box">
-            <span class="score-label" data-i18n="result.totalScore">Total Score</span>
+            <span class="score-label">Total Score</span>
             <span class="score-value" id="result-score">0 / 18</span>
           </div>
           <div class="score-box">
-            <span class="score-label" data-i18n="result.riskLevelLabel">Risk Level</span>
+            <span class="score-label">Risk Level</span>
             <span class="score-value" id="result-level-text">Low</span>
           </div>
         </div>
 
         <div id="result-photo-wrap" class="result-photo-wrap" hidden>
-          <h2 data-i18n="result.sitePhoto">Site Photo</h2>
+          <h2>Site Photo</h2>
           <img id="result-photo-img" alt="Attached road condition photo" />
           <div id="result-ai-note" class="ai-check-box" hidden>
             <p id="result-ai-text" class="ai-check-result"></p>
-            <p class="muted-note ai-check-disclaimer" data-i18n="check.aiDisclaimer">AI can miss cracks. Check the road
+            <p class="muted-note ai-check-disclaimer">AI can miss cracks. Check the road
               yourself.</p>
           </div>
         </div>
 
         <div class="result-section">
-          <h2 data-i18n="result.reasonsHeading">Reasons That Added Points</h2>
+          <h2>Reasons That Added Points</h2>
           <ul id="result-reasons" class="reasons-list"></ul>
         </div>
 
         <div class="result-section">
-          <h2 data-i18n="result.nextStepsHeading">Suggested Next Steps</h2>
+          <h2>Suggested Next Steps</h2>
           <p id="result-action" class="suggested-action"></p>
         </div>
 
         <div class="safety-box" role="note">
-          <strong data-i18n="result.safetyLabel">Safety Notice:</strong>
-          <span data-i18n="result.safetyText">Student screening tool with untested scoring. A Low result does not mean
+          <strong>Safety Notice:</strong>
+          <span>Student screening tool with untested scoring. A Low result does not mean
             the road is safe. Report cracks or sinking to the local Panchayat or municipality, and keep away from the
             damaged edge.</span>
         </div>
@@ -449,23 +429,21 @@
         <div id="save-status-msg" class="alert-box" role="status" hidden></div>
 
         <div class="result-actions no-print">
-          <button type="button" class="btn btn-primary" id="btn-save-report" data-i18n="result.saveBtn">Save
+          <button type="button" class="btn btn-primary" id="btn-save-report">Save
             Report</button>
-          <button type="button" class="btn btn-secondary" id="btn-print-report" data-i18n="result.printBtn">Print
+          <button type="button" class="btn btn-secondary" id="btn-print-report">Print
             Report</button>
-          <button type="button" class="btn btn-secondary" id="btn-create-letter"
-            data-i18n="result.createLetterBtn">Create Complaint Letter</button>
-          <button type="button" class="btn btn-secondary" id="btn-new-check" data-i18n="result.newCheckBtn">Check
+          <button type="button" class="btn btn-secondary" id="btn-create-letter">Create Complaint Letter</button>
+          <button type="button" class="btn btn-secondary" id="btn-new-check">Check
             Another Road</button>
-          <button type="button" class="btn btn-secondary" id="btn-back-saved" hidden
-            data-i18n="result.backSavedBtn">Back to Saved Reports</button>
+          <button type="button" class="btn btn-secondary" id="btn-back-saved" hidden>Back to Saved Reports</button>
         </div>
       </div>
 
       <!-- COMPLAINT LETTER SECTION -->
       <div id="complaint-letter-section" class="card section-block letter-card" hidden>
-        <h2 data-i18n="letter.heading">Complaint Letter Draft</h2>
-        <p class="muted-note no-print" data-i18n="letter.note">
+        <h2>Complaint Letter Draft</h2>
+        <p class="muted-note no-print">
           Fill in the bracketed recipient and sender blanks below, edit the text if needed, then copy or print. This
           tool does not send letters automatically.
         </p>
@@ -474,12 +452,11 @@
         <pre id="complaint-letter-print" class="letter-print-only"></pre>
         <div id="letter-copy-msg" class="alert-box no-print" role="status" hidden></div>
         <div class="result-actions no-print">
-          <button type="button" class="btn btn-primary" id="btn-copy-letter" data-i18n="letter.copyBtn">Copy
+          <button type="button" class="btn btn-primary" id="btn-copy-letter">Copy
             Letter</button>
-          <button type="button" class="btn btn-secondary" id="btn-print-letter" data-i18n="letter.printBtn">Print
+          <button type="button" class="btn btn-secondary" id="btn-print-letter">Print
             Letter</button>
-          <button type="button" class="btn btn-secondary" id="btn-close-letter"
-            data-i18n="letter.closeBtn">Close</button>
+          <button type="button" class="btn btn-secondary" id="btn-close-letter">Close</button>
         </div>
       </div>
     </section>
@@ -489,11 +466,11 @@
       <div class="card">
         <div class="page-head-row">
           <div>
-            <h1 id="saved-title" data-i18n="saved.title">Saved Reports</h1>
-            <p class="muted-note" data-i18n="saved.subtitle">Reports are stored locally in your browser on this device.
+            <h1 id="saved-title">Saved Reports</h1>
+            <p class="muted-note">Reports are stored locally in your browser on this device.
             </p>
           </div>
-          <button type="button" class="btn btn-primary" id="btn-saved-new-check" data-i18n="saved.newCheckBtn">Check a
+          <button type="button" class="btn btn-primary" id="btn-saved-new-check">Check a
             Road</button>
         </div>
 
@@ -501,10 +478,8 @@
           aria-labelledby="delete-confirm-text" hidden>
           <p id="delete-confirm-text"></p>
           <div class="confirm-actions">
-            <button type="button" class="btn btn-danger btn-small" id="btn-confirm-delete"
-              data-i18n="saved.confirmDeleteBtn">Yes, Delete</button>
-            <button type="button" class="btn btn-secondary btn-small" id="btn-cancel-delete"
-              data-i18n="saved.cancelDeleteBtn">Cancel</button>
+            <button type="button" class="btn btn-danger btn-small" id="btn-confirm-delete">Yes, Delete</button>
+            <button type="button" class="btn btn-secondary btn-small" id="btn-cancel-delete">Cancel</button>
           </div>
         </div>
 
@@ -514,23 +489,22 @@
       <!-- BEFORE & AFTER MONSOON COMPARISON -->
       <div id="comparison-section" class="card section-block" hidden>
         <div class="page-head-row">
-          <h2 data-i18n="saved.compareTitle">Before and After Monsoon Comparison</h2>
-          <button type="button" class="btn btn-secondary btn-small" id="btn-close-compare"
-            data-i18n="saved.closeCompareBtn">Close Comparison</button>
+          <h2>Before and After Monsoon Comparison</h2>
+          <button type="button" class="btn btn-secondary btn-small" id="btn-close-compare">Close Comparison</button>
         </div>
 
         <div class="compare-controls">
           <div class="field-group">
-            <label for="compare-spot-select" class="field-label" data-i18n="saved.compareSpotLabel">Saved Spot</label>
+            <label for="compare-spot-select" class="field-label">Saved Spot</label>
             <select id="compare-spot-select" class="select-input"></select>
           </div>
           <div class="field-group">
-            <label for="compare-before-select" class="field-label" data-i18n="saved.beforeLabel">Before (Inspection
+            <label for="compare-before-select" class="field-label">Before (Inspection
               1)</label>
             <select id="compare-before-select" class="select-input"></select>
           </div>
           <div class="field-group">
-            <label for="compare-after-select" class="field-label" data-i18n="saved.afterLabel">After (Inspection
+            <label for="compare-after-select" class="field-label">After (Inspection
               2)</label>
             <select id="compare-after-select" class="select-input"></select>
           </div>
@@ -547,15 +521,15 @@
     <!-- MAP PAGE -->
     <section id="page-map" class="page" aria-labelledby="map-title" hidden>
       <div class="card">
-        <h1 id="map-title" data-i18n="map.title">Road Risk Map</h1>
-        <p class="muted-note" data-i18n="map.subtitle">
+        <h1 id="map-title">Road Risk Map</h1>
+        <p class="muted-note">
           Shows the latest saved result for each mapped spot. Click any pin to open its report.
         </p>
 
         <div class="map-legend">
-          <span><span class="dot dot-low"></span><span data-i18n="map.legendLow">Low Risk</span></span>
-          <span><span class="dot dot-medium"></span><span data-i18n="map.legendMedium">Medium Risk</span></span>
-          <span><span class="dot dot-high"></span><span data-i18n="map.legendHigh">High Risk</span></span>
+          <span><span class="dot dot-low"></span><span>Low Risk</span></span>
+          <span><span class="dot dot-medium"></span><span>Medium Risk</span></span>
+          <span><span class="dot dot-high"></span><span>High Risk</span></span>
         </div>
 
         <p id="map-status-note" class="muted-note"></p>
@@ -566,81 +540,81 @@
     <!-- HOW IT WORKS PAGE -->
     <section id="page-how-it-works" class="page" aria-labelledby="how-title" hidden>
       <div class="card">
-        <h1 id="how-title" data-i18n="how.title">How It Works</h1>
-        <p data-i18n="how.intro">
+        <h1 id="how-title">How It Works</h1>
+        <p>
           Pond-side Road Risk Checker uses seven observable field indicators to give a quick screening score out of 18.
         </p>
 
-        <h2 data-i18n="how.tableHeading">Scoring Table</h2>
+        <h2>Scoring Table</h2>
         <div class="table-wrap">
           <table class="scoring-table">
             <thead>
               <tr>
-                <th data-i18n="how.colObs">Observation</th>
-                <th data-i18n="how.colOpts">Options &amp; Points</th>
-                <th data-i18n="how.colMax">Max Points</th>
+                <th>Observation</th>
+                <th>Options &amp; Points</th>
+                <th>Max Points</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td data-i18n="how.row1Obs">1. Road edge to water</td>
-                <td data-i18n="how.row1Opts">Over 3 m = 0 | 1 to 3 m = 2 | Under 1 m = 3</td>
+                <td>1. Road edge to water</td>
+                <td>Over 3 m = 0 | 1 to 3 m = 2 | Under 1 m = 3</td>
                 <td>3</td>
               </tr>
               <tr>
-                <td data-i18n="how.row2Obs">2. Bank slope</td>
-                <td data-i18n="how.row2Opts">Gentle = 0 | Medium = 2 | Steep = 3</td>
+                <td>2. Bank slope</td>
+                <td>Gentle = 0 | Medium = 2 | Steep = 3</td>
                 <td>3</td>
               </tr>
               <tr>
-                <td data-i18n="how.row3Obs">3. Cracks or sinking</td>
-                <td data-i18n="how.row3Opts">None = 0 | Thin cracks = 2 | Wide cracks or sinking = 4</td>
+                <td>3. Cracks or sinking</td>
+                <td>None = 0 | Thin cracks = 2 | Wide cracks or sinking = 4</td>
                 <td>4</td>
               </tr>
               <tr>
-                <td data-i18n="how.row4Obs">4. Soil washed away at bank bottom</td>
-                <td data-i18n="how.row4Opts">No = 0 | Yes = 3</td>
+                <td>4. Soil washed away at bank bottom</td>
+                <td>No = 0 | Yes = 3</td>
                 <td>3</td>
               </tr>
               <tr>
-                <td data-i18n="how.row5Obs">5. Bank protection</td>
-                <td data-i18n="how.row5Opts">Good = 0 | Damaged = 1 | None = 2</td>
+                <td>5. Bank protection</td>
+                <td>Good = 0 | Damaged = 1 | None = 2</td>
                 <td>2</td>
               </tr>
               <tr>
-                <td data-i18n="how.row6Obs">6. Recent heavy rain</td>
-                <td data-i18n="how.row6Opts">No = 0 | Yes = 2</td>
+                <td>6. Recent heavy rain</td>
+                <td>No = 0 | Yes = 2</td>
                 <td>2</td>
               </tr>
               <tr>
-                <td data-i18n="how.row7Obs">7. Heavy vehicles use the road</td>
-                <td data-i18n="how.row7Opts">No = 0 | Yes = 1</td>
+                <td>7. Heavy vehicles use the road</td>
+                <td>No = 0 | Yes = 1</td>
                 <td>1</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <h2 data-i18n="how.levelsHeading">Risk Levels &amp; Override Rule</h2>
+        <h2>Risk Levels &amp; Override Rule</h2>
         <ul class="plain-list">
-          <li><span class="dot dot-low"></span><span data-i18n="how.levelLow">0–5 points: Low Risk — Minor or no visible
+          <li><span class="dot dot-low"></span><span>0–5 points: Low Risk — Minor or no visible
               warning signs right now, though periodic checks after rain are still wise.</span></li>
-          <li><span class="dot dot-medium"></span><span data-i18n="how.levelMed">6–10 points: Medium Risk — Noticeable
+          <li><span class="dot dot-medium"></span><span>6–10 points: Medium Risk — Noticeable
               stress factors present. Monitor closely and inform local authorities.</span></li>
-          <li><span class="dot dot-high"></span><span data-i18n="how.levelHigh">11–18 points: High Risk — Strong signs
+          <li><span class="dot dot-high"></span><span>11–18 points: High Risk — Strong signs
               of bank instability or road failure risk. Keep away from the edge and report immediately.</span></li>
-          <li><span data-i18n="how.overrideRule">Special Rule: Selecting Wide cracks or sinking always gives High Risk,
+          <li><span>Special Rule: Selecting Wide cracks or sinking always gives High Risk,
               even if the total score is 10 or below.</span></li>
         </ul>
 
-        <h2 data-i18n="how.limitsHeading">Limitations</h2>
+        <h2>Limitations</h2>
         <ul class="plain-list">
-          <li data-i18n="how.limit1">This is a student-built visual screening checklist with untested scoring weights.
+          <li>This is a student-built visual screening checklist with untested scoring weights.
           </li>
-          <li data-i18n="how.limit2">It cannot detect hidden underground cavities, deep soil layers, or water seepage
+          <li>It cannot detect hidden underground cavities, deep soil layers, or water seepage
             inside the embankment.</li>
-          <li data-i18n="how.limit3">Photos are saved for documentation only and do not affect the score.</li>
-          <li data-i18n="how.limit4">Always defer to a qualified civil or geotechnical engineer and local Panchayat or
+          <li>Photos are saved for documentation only and do not affect the score.</li>
+          <li>Always defer to a qualified civil or geotechnical engineer and local Panchayat or
             municipal engineers for repair decisions.</li>
         </ul>
       </div>
@@ -649,30 +623,30 @@
     <!-- ABOUT PAGE -->
     <section id="page-about" class="page" aria-labelledby="about-title" hidden>
       <div class="card">
-        <h1 id="about-title" data-i18n="about.title">About This Project</h1>
-        <h2 data-i18n="about.purposeHeading">Project Purpose</h2>
-        <p data-i18n="about.purpose1">
+        <h1 id="about-title">About This Project</h1>
+        <h2>Project Purpose</h2>
+        <p>
           In many villages, roads run directly beside ponds, tanks, and embankments. When water erodes the toe of the
           bank, heavy rain saturates the soil, or loaded vehicles travel near the edge, the road shoulder can crack or
           collapse without much warning.
         </p>
-        <p data-i18n="about.purpose2">
+        <p>
           Pond-side Road Risk Checker provides a straightforward, offline-friendly checklist so residents, volunteers,
           and local officials can record what they see and share clear notes with their Panchayat or municipality.
         </p>
 
-        <h2 data-i18n="about.studentHeading">Student Details</h2>
+        <h2>Student Details</h2>
         <div class="about-box">
-          <p data-i18n="about.studentType">Project Type: Student Engineering &amp; Community Screening Web App</p>
-          <p data-i18n="about.studentFocus">Focus: Rural pond-side road safety awareness and structured visual reporting
+          <p>Project Type: Student Engineering &amp; Community Screening Web App</p>
+          <p>Focus: Rural pond-side road safety awareness and structured visual reporting
           </p>
-          <p data-i18n="about.studentDesign">Design Principle: Classic engineering-handbook layout — high contrast,
+          <p>Design Principle: Classic engineering-handbook layout — high contrast,
             readable on mobile and desktop, no fake AI or fabricated data.</p>
         </div>
 
         <div class="safety-box">
-          <strong data-i18n="about.safetyLabel">Safety Reminder:</strong>
-          <span data-i18n="result.safetyText">Student screening tool with untested scoring. A Low result does not mean
+          <strong>Safety Reminder:</strong>
+          <span>Student screening tool with untested scoring. A Low result does not mean
             the road is safe. Report cracks or sinking to the local Panchayat or municipality, and keep away from the
             damaged edge.</span>
         </div>
@@ -682,14 +656,13 @@
 
   <footer class="site-footer no-print">
     <div class="container">
-      <p data-i18n="footer">Pond-side Road Risk Checker · Student screening tool for visual observation only.</p>
+      <p>Pond-side Road Risk Checker · Student screening tool for visual observation only.</p>
     </div>
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
-  <script src="translations.js"></script>
   <script src="app.js"></script>
 </body>
 

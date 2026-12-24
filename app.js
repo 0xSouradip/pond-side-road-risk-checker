@@ -2,8 +2,6 @@
   "use strict";
 
   const STORAGE_KEY = "pond_side_road_reports_v1";
-  const LANG_KEY = "pond_side_road_lang_v1";
-  const TRANSLATIONS = window.APP_TRANSLATIONS || {};
 
   const ROUTES = {
     home: "page-home",
@@ -26,8 +24,33 @@
 
   const FIELD_ORDER = ["distance", "slope", "cracks", "washout", "protection", "rain", "vehicles"];
 
+  const PROMPTS = {
+    distance: "Road edge to water",
+    slope: "Bank slope",
+    cracks: "Cracks or sinking",
+    washout: "Soil washed away at bank bottom",
+    protection: "Bank protection",
+    rain: "Recent heavy rain",
+    vehicles: "Heavy vehicles use the road"
+  };
+
+  const OPTIONS = {
+    distance: { "0": "Over 3 m", "2": "1 to 3 m", "3": "Under 1 m" },
+    slope: { "0": "Gentle", "2": "Medium", "3": "Steep" },
+    cracks: { "0": "None", "2": "Thin cracks", "4": "Wide cracks or sinking" },
+    washout: { "0": "No", "3": "Yes" },
+    protection: { "0": "Good", "1": "Damaged", "2": "None" },
+    rain: { "0": "No", "2": "Yes" },
+    vehicles: { "0": "No", "1": "Yes" }
+  };
+
+  const SUGGESTED_ACTIONS = {
+    Low: "No immediate emergency signs were scored, but keep monitoring the road edge after heavy rain or rising pond water. If you notice any new cracks or soil movement, inform the local Panchayat or municipality.",
+    Medium: "Moderate risk factors are present. Warn regular road users to keep heavy vehicles away from the pond-side edge, document the area with photos, and report the condition to the local Panchayat or municipality for bank stabilization.",
+    High: "High risk of road edge cracking or collapse. Keep people and heavy vehicles away from the damaged pond-side edge, place a visible warning marker if safe to do so, and report the site immediately to the local Panchayat or municipality."
+  };
+
   const state = {
-    lang: "en",
     currentReport: null,
     viewingSavedId: null,
     pendingDeleteId: null,
@@ -53,7 +76,6 @@
   const navToggle = document.getElementById("nav-toggle");
   const mainNav = document.getElementById("main-nav");
   const navLinks = Array.from(document.querySelectorAll(".nav-link"));
-  const langButtons = Array.from(document.querySelectorAll(".lang-btn"));
   const pages = Array.from(document.querySelectorAll(".page"));
 
   const form = document.getElementById("road-check-form");
@@ -116,18 +138,6 @@
   const compareSideBySide = document.getElementById("compare-side-by-side");
   const compareAnswersWrap = document.getElementById("compare-answers-wrap");
 
-  function t() {
-    return TRANSLATIONS[state.lang] || TRANSLATIONS.en;
-  }
-
-  function getByPath(obj, path) {
-    return path.split(".").reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
-  }
-
-  function formatStr(template, vars) {
-    return String(template).replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? vars[k] : `{${k}}`));
-  }
-
   function getTodayISO() {
     const now = new Date();
     const y = now.getFullYear();
@@ -136,78 +146,14 @@
     return `${y}-${m}-${d}`;
   }
 
-  function getSavedLanguage() {
-    try {
-      const saved = localStorage.getItem(LANG_KEY);
-      return TRANSLATIONS[saved] ? saved : "en";
-    } catch {
-      return "en";
-    }
-  }
-
-  function setLanguage(lang) {
-    if (!TRANSLATIONS[lang]) return;
-    state.lang = lang;
-    try {
-      localStorage.setItem(LANG_KEY, lang);
-    } catch {
-      // Ignore storage error for preference
-    }
-
-    const dict = t();
-    document.documentElement.lang = dict.langCode;
-    document.title = dict.brand;
-
-    langButtons.forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.lang === lang);
-    });
-
-    document.querySelectorAll("[data-i18n]").forEach((el) => {
-      const val = getByPath(dict, el.dataset.i18n);
-      if (typeof val === "string") {
-        el.textContent = val;
-      }
-    });
-
-    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
-      const val = getByPath(dict, el.dataset.i18nPlaceholder);
-      if (typeof val === "string") {
-        el.placeholder = val;
-      }
-    });
-
-    if (state.photoApproxKb !== null) {
-      photoInfoText.textContent = formatStr(dict.check.photoCompressedInfo, { kb: state.photoApproxKb });
-    }
-
-    if (state.currentReport) {
-      renderResult(state.currentReport, Boolean(state.viewingSavedId), true);
-    }
-
-    if (document.getElementById("page-saved").classList.contains("active")) {
-      renderSavedReports();
-    } else if (state.compareOpen) {
-      renderComparisonSection();
-    }
-
-    updateCoordsDisplay();
-
-    if (document.getElementById("page-map").classList.contains("active")) {
-      renderSpotsMap();
-    }
-
-    renderAiPhotoBox();
-  }
-
   function updateCoordsDisplay() {
-    const dict = t();
     if (state.selectedCoords) {
       const latStr = state.selectedCoords.lat.toFixed(5);
       const lngStr = state.selectedCoords.lng.toFixed(5);
-      coordsStatus.textContent = formatStr(dict.check.coordsSet, { lat: latStr, lng: lngStr });
+      coordsStatus.textContent = `Selected coordinates: ${latStr}, ${lngStr}`;
       btnClearCoords.hidden = false;
     } else {
-      coordsStatus.textContent = dict.check.coordsNone;
+      coordsStatus.textContent = "No map pin selected.";
       btnClearCoords.hidden = true;
     }
   }
@@ -260,7 +206,6 @@
   }
 
   function renderSpotsMap() {
-    const dict = t();
     if (!spotsMapEl) return;
 
     const groups = groupReportsBySpot(getSavedReports());
@@ -269,7 +214,6 @@
     groups.forEach((g) => {
       const latest = g.inspections[0];
       if (!latest) return;
-      // Use latest inspection's coordinates, or fallback to latest coordinates recorded for this spot
       const withCoords = g.inspections.find(
         (r) => typeof r.lat === "number" && typeof r.lng === "number"
       );
@@ -283,13 +227,13 @@
     });
 
     if (mappedSpots.length === 0) {
-      mapStatusNote.textContent = dict.map.emptyNote;
+      mapStatusNote.textContent = "No saved reports have a map location yet. Add a pin in Check Road to see spots here.";
     } else {
-      mapStatusNote.textContent = formatStr(dict.map.countNote, { count: mappedSpots.length });
+      mapStatusNote.textContent = `Showing ${mappedSpots.length} mapped spot(s).`;
     }
 
     if (!window.L) {
-      mapStatusNote.textContent = dict.map.unavailableNote;
+      mapStatusNote.textContent = "Map tiles could not load (check your internet connection).";
       return;
     }
 
@@ -307,8 +251,7 @@
 
     mappedSpots.forEach(({ report, lat, lng }) => {
       const color = RISK_COLORS[report.riskLevel] || RISK_COLORS.Low;
-      const riskName = dict.result.riskNames[report.riskLevel] || report.riskLevel;
-      const labelText = `${report.locationName} (${riskName} ${report.score}/18)`;
+      const labelText = `${report.locationName} (${report.riskLevel} ${report.score}/18)`;
 
       const marker = window.L.circleMarker([lat, lng], {
         radius: 9,
@@ -391,7 +334,6 @@
   }
 
   function persistReports(reports) {
-    const dict = t();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
       return { ok: true };
@@ -403,7 +345,9 @@
           err.code === 22);
       return {
         ok: false,
-        message: isQuota ? dict.result.storageFullMsg : dict.result.storageFailMsg
+        message: isQuota
+          ? "Browser storage is full. Please delete older saved reports or remove the photo before saving."
+          : "Could not save report to browser storage."
       };
     }
   }
@@ -411,10 +355,10 @@
   function compressImageFile(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onerror = () => reject(new Error(t().check.errPhoto));
+      reader.onerror = () => reject(new Error("Could not process the selected photo."));
       reader.onload = () => {
         const img = new Image();
-        img.onerror = () => reject(new Error(t().check.errPhoto));
+        img.onerror = () => reject(new Error("Could not process the selected photo."));
         img.onload = () => {
           const maxDim = 900;
           let { width, height } = img;
@@ -433,7 +377,7 @@
           canvas.height = height;
           const ctx = canvas.getContext("2d");
           if (!ctx) {
-            reject(new Error(t().check.errPhoto));
+            reject(new Error("Could not process the selected photo."));
             return;
           }
           ctx.drawImage(img, 0, 0, width, height);
@@ -447,15 +391,14 @@
   }
 
   function formatAiOutcomeText(outcome) {
-    const dict = t();
     if (!outcome) return "";
-    if (outcome.type === "checking") return dict.check.aiChecking;
-    if (outcome.type === "missing") return dict.check.aiMissingModel;
-    if (outcome.type === "bad_files") return dict.check.aiLoadFilesBad;
-    if (outcome.type === "error") return dict.check.aiLoadError;
-    if (outcome.type === "crack") return formatStr(dict.check.aiPossibleCrack, { pct: outcome.pct });
-    if (outcome.type === "no_crack") return formatStr(dict.check.aiNoCrack, { pct: outcome.pct });
-    if (outcome.type === "not_sure") return formatStr(dict.check.aiNotSure, { pct: outcome.pct });
+    if (outcome.type === "checking") return "Checking photo with Teachable Machine model...";
+    if (outcome.type === "missing") return "Teachable Machine model files are missing (expected model/model.json, model/metadata.json, and weights.bin). No AI result shown.";
+    if (outcome.type === "bad_files") return "Please select all 3 files together: model.json, metadata.json, and weights.bin.";
+    if (outcome.type === "error") return "Could not run the Teachable Machine model in this browser. No AI result shown.";
+    if (outcome.type === "crack") return `Possible crack (${outcome.pct}% confidence)`;
+    if (outcome.type === "no_crack") return `No crack detected (${outcome.pct}% confidence)`;
+    if (outcome.type === "not_sure") return `Not sure (${outcome.pct}% confidence)`;
     return "";
   }
 
@@ -501,12 +444,7 @@
       return { error: true };
     }
 
-    const candidates = [
-      "./model/",
-      "./tm-my-image-model/",
-      "./"
-    ];
-
+    const candidates = ["./model/", "./tm-my-image-model/", "./"];
     for (const base of candidates) {
       const modelUrl = `${base}model.json`;
       const metaUrl = `${base}metadata.json`;
@@ -567,8 +505,7 @@
     return form.querySelector(`input[name="${name}"]:checked`);
   }
 
-  function buildLocalizedReasons(report) {
-    const dict = t();
+  function buildReasons(report) {
     if (!report.answers) {
       return report.reasons || [];
     }
@@ -578,50 +515,63 @@
       const val = String(report.answers[field]);
       const pts = Number(val);
       if (pts > 0) {
-        const promptText = dict.result.prompts[field] || field;
-        const optText = (dict.result.options[field] && dict.result.options[field][val]) || val;
-        const unit = pts === 1 ? dict.result.pointSingular : dict.result.pointPlural;
+        const promptText = PROMPTS[field] || field;
+        const optText = (OPTIONS[field] && OPTIONS[field][val]) || val;
+        const unit = pts === 1 ? "point" : "points";
         reasons.push(`${promptText}: ${optText} (+${pts} ${unit})`);
       }
     }
 
     if (String(report.answers.cracks) === "4" && report.score <= 10) {
-      reasons.push(dict.result.wideCracksOverrideReason);
+      reasons.push("Automatic High Risk rule: wide cracks or sinking were reported.");
     }
 
     if (reasons.length === 0) {
-      reasons.push(dict.result.noPointsReason);
+      reasons.push("No risk factors added points in this observation.");
     }
     return reasons;
   }
 
   function buildComplaintLetterText(report) {
-    const dict = t();
-    const reasons = buildLocalizedReasons(report);
+    const reasons = buildReasons(report);
     const problemsList = reasons.map((r) => `- ${r}`).join("\n");
-    const riskName = dict.result.riskNames[report.riskLevel] || report.riskLevel;
 
-    return formatStr(dict.letter.template, {
-      recipient: dict.letter.recipientBlank,
-      sender: dict.letter.senderBlank,
-      date: report.checkDate,
-      location: report.locationName,
-      riskLevel: riskName,
-      score: report.score,
-      problems: problemsList
-    });
+    return `To,
+[Recipient Name / Designation, e.g., Panchayat Pradhan / Municipal Engineer]
+[Gram Panchayat / Municipality Office Name]
+[Block / District]
+
+Date: ${report.checkDate}
+
+Subject: Request for urgent inspection and repair of pond-side road at ${report.locationName} (${report.riskLevel} Risk)
+
+Respected Sir/Madam,
+
+I am writing to draw your attention to the condition of the pond-side road at ${report.locationName}, observed on ${report.checkDate}.
+
+During a visual road-edge check, the site was rated as ${report.riskLevel} Risk (Score: ${report.score}/18). The following problems were observed:
+${problemsList}
+
+If not inspected and stabilized in time, the road edge may crack further or collapse into the pond, putting pedestrians and vehicles at risk.
+
+I kindly request the concerned engineering/Panchayat team to inspect the site at the earliest and take necessary protective measures.
+
+Yours faithfully,
+
+[Your Name]
+[Village / Ward / Address]
+[Phone Number]`;
   }
 
   function calculateAssessment() {
-    const dict = t();
     const locationName = locationInput.value.trim();
     const checkDate = dateInput.value;
 
     if (!locationName) {
-      return { error: dict.check.errLocation };
+      return { error: "Please enter a location name." };
     }
     if (!checkDate) {
-      return { error: dict.check.errDate };
+      return { error: "Please select a date." };
     }
 
     let score = 0;
@@ -630,8 +580,7 @@
     for (const field of FIELD_ORDER) {
       const selected = getSelectedOption(field);
       if (!selected) {
-        const promptText = dict.result.prompts[field] || field;
-        return { error: formatStr(dict.check.errAnswer, { prompt: promptText }) };
+        return { error: `Please answer: ${PROMPTS[field]}.` };
       }
       const pts = Number(selected.value);
       answers[field] = String(selected.value);
@@ -656,7 +605,7 @@
       riskLevel,
       answers,
       reasons: [],
-      suggestedAction: dict.result.actions[riskLevel],
+      suggestedAction: SUGGESTED_ACTIONS[riskLevel],
       photoDataUrl: state.compressedPhotoDataUrl || null,
       aiPhotoOutcome:
         state.aiPhotoOutcome &&
@@ -667,13 +616,12 @@
       lng: state.selectedCoords ? state.selectedCoords.lng : null,
       createdAt: new Date().toISOString()
     };
-    report.reasons = buildLocalizedReasons(report);
+    report.reasons = buildReasons(report);
 
     return { report };
   }
 
-  function renderResult(report, isSavedView, keepLetterState = false) {
-    const dict = t();
+  function renderResult(report, isSavedView) {
     state.currentReport = report;
     state.viewingSavedId = isSavedView ? report.id : null;
 
@@ -684,10 +632,10 @@
     resultScore.textContent = `${report.score} / 18`;
 
     const levelLower = report.riskLevel.toLowerCase();
-    resultRiskBadge.textContent = dict.result.riskBadges[report.riskLevel] || `${report.riskLevel.toUpperCase()} RISK`;
+    resultRiskBadge.textContent = `${report.riskLevel.toUpperCase()} RISK`;
     resultRiskBadge.className = `risk-badge risk-${levelLower}`;
 
-    resultLevelText.textContent = dict.result.riskNames[report.riskLevel] || report.riskLevel;
+    resultLevelText.textContent = report.riskLevel;
     resultLevelText.className = `score-value text-${levelLower}`;
 
     if (report.photoDataUrl) {
@@ -707,31 +655,25 @@
       resultAiNote.hidden = true;
     }
 
-    const localizedReasons = buildLocalizedReasons(report);
+    const reasons = buildReasons(report);
     resultReasons.innerHTML = "";
-    localizedReasons.forEach((reason) => {
+    reasons.forEach((reason) => {
       const li = document.createElement("li");
       li.textContent = reason;
       resultReasons.appendChild(li);
     });
 
-    resultAction.textContent = dict.result.actions[report.riskLevel] || report.suggestedAction;
+    resultAction.textContent = SUGGESTED_ACTIONS[report.riskLevel] || report.suggestedAction;
 
-    if (!keepLetterState) {
-      saveStatusMsg.hidden = true;
-      saveStatusMsg.textContent = "";
-      saveStatusMsg.className = "alert-box";
-      state.letterOpen = false;
-      state.letterEdited = false;
-      letterSection.hidden = true;
-      letterCopyMsg.hidden = true;
-      letterTextarea.value = "";
-      letterPrintView.textContent = "";
-    } else if (state.letterOpen && !state.letterEdited) {
-      const draft = buildComplaintLetterText(report);
-      letterTextarea.value = draft;
-      letterPrintView.textContent = draft;
-    }
+    saveStatusMsg.hidden = true;
+    saveStatusMsg.textContent = "";
+    saveStatusMsg.className = "alert-box";
+    state.letterOpen = false;
+    state.letterEdited = false;
+    letterSection.hidden = true;
+    letterCopyMsg.hidden = true;
+    letterTextarea.value = "";
+    letterPrintView.textContent = "";
 
     if (isSavedView) {
       btnSaveReport.hidden = true;
@@ -740,7 +682,7 @@
       btnSaveReport.hidden = false;
       const alreadySaved = getSavedReports().some((r) => r.id === report.id);
       btnSaveReport.disabled = alreadySaved;
-      btnSaveReport.textContent = alreadySaved ? dict.result.savedBtn : dict.result.saveBtn;
+      btnSaveReport.textContent = alreadySaved ? "Saved" : "Save Report";
       btnBackSaved.hidden = true;
     }
   }
@@ -767,13 +709,11 @@
     return groups;
   }
 
-  function formatInspectionOptionLabel(rep, dict) {
-    const riskName = dict.result.riskNames[rep.riskLevel] || rep.riskLevel;
-    return `${rep.checkDate} — ${rep.score}/18 (${riskName})`;
+  function formatInspectionOptionLabel(rep) {
+    return `${rep.checkDate} — ${rep.score}/18 (${rep.riskLevel})`;
   }
 
   function renderComparisonSection() {
-    const dict = t();
     const groups = groupReportsBySpot(getSavedReports()).filter((g) => g.inspections.length >= 2);
 
     if (!state.compareOpen || groups.length === 0) {
@@ -798,7 +738,6 @@
     });
 
     const activeGroup = groups.find((g) => g.key === state.compareSpotKey) || groups[0];
-    // Sort chronological (oldest -> newest) for Before/After dropdowns
     const chrono = [...activeGroup.inspections].sort((a, b) => {
       const d = String(a.checkDate || "").localeCompare(String(b.checkDate || ""));
       if (d !== 0) return d;
@@ -815,7 +754,7 @@
     compareBeforeSelect.innerHTML = "";
     compareAfterSelect.innerHTML = "";
     chrono.forEach((rep) => {
-      const label = formatInspectionOptionLabel(rep, dict);
+      const label = formatInspectionOptionLabel(rep);
       const optB = document.createElement("option");
       optB.value = rep.id;
       optB.textContent = label;
@@ -832,43 +771,36 @@
     const beforeRep = chrono.find((r) => r.id === state.compareBeforeId) || chrono[0];
     const afterRep = chrono.find((r) => r.id === state.compareAfterId) || chrono[chrono.length - 1];
 
-    // Summary box
     const scoreDiff = afterRep.score - beforeRep.score;
     let scoreLine = "";
     let scoreClass = "";
     if (scoreDiff > 0) {
-      scoreLine = formatStr(dict.saved.scoreWorse, { diff: scoreDiff, before: beforeRep.score, after: afterRep.score });
+      scoreLine = `Score increased by +${scoreDiff} (${beforeRep.score}/18 → ${afterRep.score}/18) — Worse`;
       scoreClass = "text-high";
     } else if (scoreDiff < 0) {
-      scoreLine = formatStr(dict.saved.scoreBetter, { diff: Math.abs(scoreDiff), before: beforeRep.score, after: afterRep.score });
+      scoreLine = `Score decreased by -${Math.abs(scoreDiff)} (${beforeRep.score}/18 → ${afterRep.score}/18) — Better`;
       scoreClass = "text-low";
     } else {
-      scoreLine = formatStr(dict.saved.scoreSame, { before: beforeRep.score, after: afterRep.score });
-      scoreClass = "";
+      scoreLine = `Score unchanged (${beforeRep.score}/18 → ${afterRep.score}/18)`;
     }
-
-    const beforeRiskText = dict.result.riskNames[beforeRep.riskLevel] || beforeRep.riskLevel;
-    const afterRiskText = dict.result.riskNames[afterRep.riskLevel] || afterRep.riskLevel;
-    const riskLine = formatStr(dict.saved.riskChanged, { before: beforeRiskText, after: afterRiskText });
 
     compareSummaryBox.innerHTML = "";
     const sumTitle = document.createElement("h3");
-    sumTitle.textContent = dict.saved.summaryHeading;
+    sumTitle.textContent = "Change Summary";
     const sumScoreP = document.createElement("p");
     sumScoreP.className = scoreClass;
     sumScoreP.style.fontWeight = "bold";
     sumScoreP.textContent = scoreLine;
     const sumRiskP = document.createElement("p");
-    sumRiskP.textContent = riskLine;
+    sumRiskP.textContent = `Risk level: ${beforeRep.riskLevel} → ${afterRep.riskLevel}`;
     compareSummaryBox.appendChild(sumTitle);
     compareSummaryBox.appendChild(sumScoreP);
     compareSummaryBox.appendChild(sumRiskP);
 
-    // Side-by-side cards (photos, score, risk level)
     compareSideBySide.innerHTML = "";
     [
-      { title: dict.saved.beforeLabel, rep: beforeRep },
-      { title: dict.saved.afterLabel, rep: afterRep }
+      { title: "Before (Inspection 1)", rep: beforeRep },
+      { title: "After (Inspection 2)", rep: afterRep }
     ].forEach(({ title, rep }) => {
       const col = document.createElement("div");
       col.className = "compare-col-card";
@@ -878,11 +810,11 @@
 
       const meta = document.createElement("p");
       meta.className = "muted-note";
-      meta.textContent = `${dict.saved.dateLabel}: ${rep.checkDate} • ${dict.saved.scoreLabel}: ${rep.score}/18`;
+      meta.textContent = `Date: ${rep.checkDate} • Score: ${rep.score}/18`;
 
       const pill = document.createElement("span");
       pill.className = `risk-pill risk-${rep.riskLevel.toLowerCase()}`;
-      pill.textContent = dict.result.riskNames[rep.riskLevel] || rep.riskLevel;
+      pill.textContent = rep.riskLevel;
 
       col.appendChild(h3);
       col.appendChild(meta);
@@ -898,19 +830,18 @@
         const noImg = document.createElement("p");
         noImg.className = "muted-note";
         noImg.style.marginTop = "10px";
-        noImg.textContent = dict.saved.noPhoto;
+        noImg.textContent = "No photo attached";
         col.appendChild(noImg);
       }
 
       compareSideBySide.appendChild(col);
     });
 
-    // Answers comparison table
     compareAnswersWrap.innerHTML = "";
     if (!beforeRep.answers || !afterRep.answers) {
       const note = document.createElement("p");
       note.className = "muted-note";
-      note.textContent = dict.saved.legacyNoAnswers;
+      note.textContent = "Per-question details were not stored for this older report.";
       compareAnswersWrap.appendChild(note);
       return;
     }
@@ -920,7 +851,7 @@
 
     const thead = document.createElement("thead");
     const headRow = document.createElement("tr");
-    [dict.saved.colQuestion, dict.saved.colBefore, dict.saved.colAfter, dict.saved.colChange].forEach((h) => {
+    ["Observation", "Before", "After", "Change"].forEach((h) => {
       const th = document.createElement("th");
       th.textContent = h;
       headRow.appendChild(th);
@@ -935,24 +866,24 @@
       const bPts = Number(bVal);
       const aPts = Number(aVal);
 
-      const bLabel = (dict.result.options[field] && dict.result.options[field][bVal]) || bVal;
-      const aLabel = (dict.result.options[field] && dict.result.options[field][aVal]) || aVal;
+      const bLabel = (OPTIONS[field] && OPTIONS[field][bVal]) || bVal;
+      const aLabel = (OPTIONS[field] && OPTIONS[field][aVal]) || aVal;
 
       const tr = document.createElement("tr");
-      let statusText = dict.saved.statusSame;
+      let statusText = "Same";
       let badgeClass = "diff-same";
       if (aPts > bPts) {
-        statusText = dict.saved.statusWorse;
+        statusText = "Worse";
         badgeClass = "diff-worse";
         tr.className = "row-worse";
       } else if (aPts < bPts) {
-        statusText = dict.saved.statusBetter;
+        statusText = "Better";
         badgeClass = "diff-better";
         tr.className = "row-better";
       }
 
       const tdQ = document.createElement("td");
-      tdQ.textContent = dict.result.prompts[field] || field;
+      tdQ.textContent = PROMPTS[field] || field;
 
       const tdB = document.createElement("td");
       tdB.textContent = `${bLabel} (${bPts})`;
@@ -978,7 +909,6 @@
   }
 
   function renderSavedReports() {
-    const dict = t();
     const reports = getSavedReports();
     deleteConfirmBanner.hidden = true;
     state.pendingDeleteId = null;
@@ -987,7 +917,7 @@
     if (reports.length === 0) {
       const empty = document.createElement("p");
       empty.className = "muted-note";
-      empty.textContent = dict.saved.emptyText;
+      empty.textContent = "No saved reports yet. Check a road and click Save Report to store it here.";
       savedReportsList.appendChild(empty);
       state.compareOpen = false;
       renderComparisonSection();
@@ -1007,7 +937,7 @@
       spotTitle.textContent = group.name;
       const countMeta = document.createElement("div");
       countMeta.className = "saved-item-meta";
-      countMeta.textContent = formatStr(dict.saved.inspectionsCount, { count: group.inspections.length });
+      countMeta.textContent = `${group.inspections.length} inspection(s)`;
       titleWrap.appendChild(spotTitle);
       titleWrap.appendChild(countMeta);
 
@@ -1017,12 +947,13 @@
       const addBtn = document.createElement("button");
       addBtn.type = "button";
       addBtn.className = "btn btn-secondary btn-small";
-      addBtn.textContent = dict.saved.addInspectionBtn;
+      addBtn.textContent = "+ Add Inspection";
       addBtn.addEventListener("click", () => {
         form.reset();
         locationInput.value = group.name;
         dateInput.value = getTodayISO();
         clearPhotoSelection();
+        clearPickerCoords();
         formError.hidden = true;
         showPage("check");
       });
@@ -1032,7 +963,7 @@
         const cmpBtn = document.createElement("button");
         cmpBtn.type = "button";
         cmpBtn.className = "btn btn-primary btn-small";
-        cmpBtn.textContent = dict.saved.compareSpotBtn;
+        cmpBtn.textContent = "Before & After Monsoon";
         cmpBtn.addEventListener("click", () => {
           state.compareOpen = true;
           state.compareSpotKey = group.key;
@@ -1052,7 +983,7 @@
         const hint = document.createElement("p");
         hint.className = "muted-note";
         hint.style.marginBottom = "10px";
-        hint.textContent = dict.saved.needTwoNote;
+        hint.textContent = "Add at least 2 dated inspections for this spot to compare Before and After Monsoon.";
         spotCard.appendChild(hint);
       }
 
@@ -1068,7 +999,7 @@
 
         const meta = document.createElement("div");
         meta.className = "saved-item-meta";
-        meta.textContent = `${dict.saved.dateLabel}: ${report.checkDate} • ${dict.saved.scoreLabel}: ${report.score}/18`;
+        meta.textContent = `Date: ${report.checkDate} • Score: ${report.score}/18`;
         info.appendChild(meta);
 
         const actions = document.createElement("div");
@@ -1076,12 +1007,12 @@
 
         const pill = document.createElement("span");
         pill.className = `risk-pill risk-${report.riskLevel.toLowerCase()}`;
-        pill.textContent = dict.result.riskNames[report.riskLevel] || report.riskLevel;
+        pill.textContent = report.riskLevel;
 
         const viewBtn = document.createElement("button");
         viewBtn.type = "button";
         viewBtn.className = "btn btn-secondary btn-small";
-        viewBtn.textContent = dict.saved.viewBtn;
+        viewBtn.textContent = "View";
         viewBtn.addEventListener("click", () => {
           renderResult(report, true);
           showPage("result");
@@ -1090,13 +1021,10 @@
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "btn btn-danger btn-small";
-        delBtn.textContent = dict.saved.deleteBtn;
+        delBtn.textContent = "Delete";
         delBtn.addEventListener("click", () => {
           state.pendingDeleteId = report.id;
-          deleteConfirmText.textContent = formatStr(dict.saved.deleteConfirmText, {
-            location: report.locationName,
-            date: report.checkDate
-          });
+          deleteConfirmText.textContent = `Delete saved report for "${report.locationName}" (${report.checkDate})? This cannot be undone.`;
           deleteConfirmBanner.hidden = false;
           deleteConfirmBanner.scrollIntoView({ behavior: "auto", block: "nearest" });
         });
@@ -1118,12 +1046,6 @@
   }
 
   // Event listeners
-  langButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      setLanguage(btn.dataset.lang);
-    });
-  });
-
   navToggle.addEventListener("click", () => {
     const expanded = mainNav.classList.toggle("open");
     navToggle.setAttribute("aria-expanded", String(expanded));
@@ -1161,12 +1083,12 @@
       state.compressedPhotoDataUrl = compressed;
       photoPreviewImg.src = compressed;
       state.photoApproxKb = Math.round((compressed.length * 3) / 4 / 1024);
-      photoInfoText.textContent = formatStr(t().check.photoCompressedInfo, { kb: state.photoApproxKb });
+      photoInfoText.textContent = `Compressed preview (~${state.photoApproxKb} KB).`;
       photoPreviewWrap.hidden = false;
       runPhotoAiCheck(photoPreviewImg);
     } catch (err) {
       clearPhotoSelection();
-      formError.textContent = err.message || t().check.errPhoto;
+      formError.textContent = err.message || "Could not process the selected photo.";
       formError.hidden = false;
     }
   });
@@ -1208,18 +1130,17 @@
   }
 
   btnUseGps.addEventListener("click", () => {
-    const dict = t();
     if (!navigator.geolocation) {
-      coordsStatus.textContent = dict.check.gpsUnsupported;
+      coordsStatus.textContent = "Geolocation is not supported in this browser.";
       return;
     }
-    coordsStatus.textContent = dict.check.gpsLocating;
+    coordsStatus.textContent = "Getting your current location...";
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setPickerCoords(pos.coords.latitude, pos.coords.longitude, true);
       },
       () => {
-        coordsStatus.textContent = dict.check.gpsError;
+        coordsStatus.textContent = "Could not get your location. You can tap on the map or leave it blank.";
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
@@ -1254,12 +1175,11 @@
 
   btnSaveReport.addEventListener("click", () => {
     if (!state.currentReport) return;
-    const dict = t();
 
     const reports = getSavedReports();
     const alreadySaved = reports.some((r) => r.id === state.currentReport.id);
     if (alreadySaved) {
-      saveStatusMsg.textContent = dict.result.alreadySavedMsg;
+      saveStatusMsg.textContent = "This report is already saved.";
       saveStatusMsg.className = "alert-box alert-success";
       saveStatusMsg.hidden = false;
       return;
@@ -1268,11 +1188,11 @@
     const updated = [state.currentReport, ...reports];
     const result = persistReports(updated);
     if (result.ok) {
-      saveStatusMsg.textContent = dict.result.savedSuccessMsg;
+      saveStatusMsg.textContent = "Report saved to Saved Reports on this device.";
       saveStatusMsg.className = "alert-box alert-success";
       saveStatusMsg.hidden = false;
       btnSaveReport.disabled = true;
-      btnSaveReport.textContent = dict.result.savedBtn;
+      btnSaveReport.textContent = "Saved";
     } else {
       saveStatusMsg.textContent = result.message;
       saveStatusMsg.className = "alert-box alert-error";
@@ -1305,7 +1225,6 @@
   });
 
   btnCopyLetter.addEventListener("click", async () => {
-    const dict = t();
     const text = letterTextarea.value;
     let copied = false;
     try {
@@ -1327,7 +1246,9 @@
       }
     }
 
-    letterCopyMsg.textContent = copied ? dict.letter.copiedMsg : dict.letter.copyFailMsg;
+    letterCopyMsg.textContent = copied
+      ? "Complaint letter copied to clipboard."
+      : "Could not copy automatically. Please select the text and copy it manually.";
     letterCopyMsg.className = copied ? "alert-box alert-success no-print" : "alert-box alert-error no-print";
     letterCopyMsg.hidden = false;
   });
@@ -1410,7 +1331,7 @@
 
   // Initialize
   dateInput.value = getTodayISO();
-  setLanguage(getSavedLanguage());
+  updateCoordsDisplay();
 
   const initialHash = window.location.hash.replace(/^#/, "");
   if (ROUTES[initialHash] && initialHash !== "result") {

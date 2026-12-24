@@ -87,41 +87,6 @@ p {
   text-decoration: none;
 }
 
-.header-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.lang-switch {
-  display: inline-flex;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background-color: var(--bg);
-}
-
-.lang-btn {
-  border: 0;
-  border-right: 1px solid var(--border);
-  background: transparent;
-  color: var(--text);
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 0.85rem;
-  padding: 6px 10px;
-  cursor: pointer;
-}
-
-.lang-btn:last-child {
-  border-right: 0;
-}
-
-.lang-btn.active {
-  background-color: var(--navy);
-  color: #FFFFFF;
-  font-weight: bold;
-}
-
 .nav-toggle {
   display: none;
   background: var(--bg);

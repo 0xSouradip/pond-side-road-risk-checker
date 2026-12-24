@@ -2,6 +2,8 @@
   "use strict";
 
   const STORAGE_KEY = "pond_side_road_reports_v1";
+  const LANG_KEY = "pond_side_road_lang_v1";
+  const TRANSLATIONS = window.APP_TRANSLATIONS || {};
 
   const ROUTES = {
     home: "page-home",
@@ -12,23 +14,24 @@
     about: "page-about"
   };
 
-  const SUGGESTED_ACTIONS = {
-    Low: "No immediate emergency signs were scored, but keep monitoring the road edge after heavy rain or rising pond water. If you notice any new cracks or soil movement, inform the local Panchayat or municipality.",
-    Medium: "Moderate risk factors are present. Warn regular road users to keep heavy vehicles away from the pond-side edge, document the area with photos, and report the condition to the local Panchayat or municipality for bank stabilization.",
-    High: "High risk of road edge cracking or collapse. Keep people and heavy vehicles away from the damaged pond-side edge, place a visible warning marker if safe to do so, and report the site immediately to the local Panchayat or municipality."
-  };
+  const FIELD_ORDER = ["distance", "slope", "cracks", "washout", "protection", "rain", "vehicles"];
 
   const state = {
+    lang: "en",
     currentReport: null,
     viewingSavedId: null,
     pendingDeleteId: null,
-    compressedPhotoDataUrl: null
+    compressedPhotoDataUrl: null,
+    photoApproxKb: null,
+    letterOpen: false,
+    letterEdited: false
   };
 
   // DOM references
   const navToggle = document.getElementById("nav-toggle");
   const mainNav = document.getElementById("main-nav");
   const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+  const langButtons = Array.from(document.querySelectorAll(".lang-btn"));
   const pages = Array.from(document.querySelectorAll(".page"));
 
   const form = document.getElementById("road-check-form");
@@ -52,8 +55,17 @@
   const saveStatusMsg = document.getElementById("save-status-msg");
   const btnSaveReport = document.getElementById("btn-save-report");
   const btnPrintReport = document.getElementById("btn-print-report");
+  const btnCreateLetter = document.getElementById("btn-create-letter");
   const btnNewCheck = document.getElementById("btn-new-check");
   const btnBackSaved = document.getElementById("btn-back-saved");
+
+  const letterSection = document.getElementById("complaint-letter-section");
+  const letterTextarea = document.getElementById("complaint-letter-text");
+  const letterPrintView = document.getElementById("complaint-letter-print");
+  const letterCopyMsg = document.getElementById("letter-copy-msg");
+  const btnCopyLetter = document.getElementById("btn-copy-letter");
+  const btnPrintLetter = document.getElementById("btn-print-letter");
+  const btnCloseLetter = document.getElementById("btn-close-letter");
 
   const savedReportsList = document.getElementById("saved-reports-list");
   const deleteConfirmBanner = document.getElementById("delete-confirm-banner");
@@ -61,12 +73,77 @@
   const btnConfirmDelete = document.getElementById("btn-confirm-delete");
   const btnCancelDelete = document.getElementById("btn-cancel-delete");
 
+  function t() {
+    return TRANSLATIONS[state.lang] || TRANSLATIONS.en;
+  }
+
+  function getByPath(obj, path) {
+    return path.split(".").reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
+  }
+
+  function formatStr(template, vars) {
+    return String(template).replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? vars[k] : `{${k}}`));
+  }
+
   function getTodayISO() {
     const now = new Date();
     const y = now.getFullYear();
     const m = String(now.getMonth() + 1).padStart(2, "0");
     const d = String(now.getDate()).padStart(2, "0");
     return `${y}-${m}-${d}`;
+  }
+
+  function getSavedLanguage() {
+    try {
+      const saved = localStorage.getItem(LANG_KEY);
+      return TRANSLATIONS[saved] ? saved : "en";
+    } catch {
+      return "en";
+    }
+  }
+
+  function setLanguage(lang) {
+    if (!TRANSLATIONS[lang]) return;
+    state.lang = lang;
+    try {
+      localStorage.setItem(LANG_KEY, lang);
+    } catch {
+      // Ignore storage error for preference
+    }
+
+    const dict = t();
+    document.documentElement.lang = dict.langCode;
+    document.title = dict.brand;
+
+    langButtons.forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.lang === lang);
+    });
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const val = getByPath(dict, el.dataset.i18n);
+      if (typeof val === "string") {
+        el.textContent = val;
+      }
+    });
+
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+      const val = getByPath(dict, el.dataset.i18nPlaceholder);
+      if (typeof val === "string") {
+        el.placeholder = val;
+      }
+    });
+
+    if (state.photoApproxKb !== null) {
+      photoInfoText.textContent = formatStr(dict.check.photoCompressedInfo, { kb: state.photoApproxKb });
+    }
+
+    if (state.currentReport) {
+      renderResult(state.currentReport, Boolean(state.viewingSavedId), true);
+    }
+
+    if (document.getElementById("page-saved").classList.contains("active")) {
+      renderSavedReports();
+    }
   }
 
   function showPage(routeKey) {
@@ -111,6 +188,7 @@
   }
 
   function persistReports(reports) {
+    const dict = t();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
       return { ok: true };
@@ -122,9 +200,7 @@
           err.code === 22);
       return {
         ok: false,
-        message: isQuota
-          ? "Browser storage is full. Please delete older saved reports or remove the photo before saving."
-          : "Could not save report to browser storage."
+        message: isQuota ? dict.result.storageFullMsg : dict.result.storageFailMsg
       };
     }
   }
@@ -132,10 +208,10 @@
   function compressImageFile(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onerror = () => reject(new Error("Could not read image file."));
+      reader.onerror = () => reject(new Error(t().check.errPhoto));
       reader.onload = () => {
         const img = new Image();
-        img.onerror = () => reject(new Error("Invalid image file."));
+        img.onerror = () => reject(new Error(t().check.errPhoto));
         img.onload = () => {
           const maxDim = 900;
           let { width, height } = img;
@@ -154,7 +230,7 @@
           canvas.height = height;
           const ctx = canvas.getContext("2d");
           if (!ctx) {
-            reject(new Error("Image compression is unavailable in this browser."));
+            reject(new Error(t().check.errPhoto));
             return;
           }
           ctx.drawImage(img, 0, 0, width, height);
@@ -169,6 +245,7 @@
 
   function clearPhotoSelection() {
     state.compressedPhotoDataUrl = null;
+    state.photoApproxKb = null;
     photoInput.value = "";
     photoPreviewImg.removeAttribute("src");
     photoPreviewWrap.hidden = true;
@@ -179,82 +256,106 @@
     return form.querySelector(`input[name="${name}"]:checked`);
   }
 
+  function buildLocalizedReasons(report) {
+    const dict = t();
+    if (!report.answers) {
+      return report.reasons || [];
+    }
+
+    const reasons = [];
+    for (const field of FIELD_ORDER) {
+      const val = String(report.answers[field]);
+      const pts = Number(val);
+      if (pts > 0) {
+        const promptText = dict.result.prompts[field] || field;
+        const optText = (dict.result.options[field] && dict.result.options[field][val]) || val;
+        const unit = pts === 1 ? dict.result.pointSingular : dict.result.pointPlural;
+        reasons.push(`${promptText}: ${optText} (+${pts} ${unit})`);
+      }
+    }
+
+    if (String(report.answers.cracks) === "4" && report.score <= 10) {
+      reasons.push(dict.result.wideCracksOverrideReason);
+    }
+
+    if (reasons.length === 0) {
+      reasons.push(dict.result.noPointsReason);
+    }
+    return reasons;
+  }
+
+  function buildComplaintLetterText(report) {
+    const dict = t();
+    const reasons = buildLocalizedReasons(report);
+    const problemsList = reasons.map((r) => `- ${r}`).join("\n");
+    const riskName = dict.result.riskNames[report.riskLevel] || report.riskLevel;
+
+    return formatStr(dict.letter.template, {
+      recipient: dict.letter.recipientBlank,
+      sender: dict.letter.senderBlank,
+      date: report.checkDate,
+      location: report.locationName,
+      riskLevel: riskName,
+      score: report.score,
+      problems: problemsList
+    });
+  }
+
   function calculateAssessment() {
+    const dict = t();
     const locationName = locationInput.value.trim();
     const checkDate = dateInput.value;
 
-    const fields = [
-      { name: "distance", prompt: "Road edge to water" },
-      { name: "slope", prompt: "Bank slope" },
-      { name: "cracks", prompt: "Cracks or sinking" },
-      { name: "washout", prompt: "Soil washed away at bank bottom" },
-      { name: "protection", prompt: "Bank protection" },
-      { name: "rain", prompt: "Recent heavy rain" },
-      { name: "vehicles", prompt: "Heavy vehicles use the road" }
-    ];
-
     if (!locationName) {
-      return { error: "Please enter a location name." };
+      return { error: dict.check.errLocation };
     }
     if (!checkDate) {
-      return { error: "Please select a date." };
+      return { error: dict.check.errDate };
     }
 
     let score = 0;
-    const reasons = [];
-    let wideCracksOverride = false;
+    const answers = {};
 
-    for (const field of fields) {
-      const selected = getSelectedOption(field.name);
+    for (const field of FIELD_ORDER) {
+      const selected = getSelectedOption(field);
       if (!selected) {
-        return { error: `Please answer: ${field.prompt}.` };
+        const promptText = dict.result.prompts[field] || field;
+        return { error: formatStr(dict.check.errAnswer, { prompt: promptText }) };
       }
-
       const pts = Number(selected.value);
-      const label = selected.dataset.label || "";
+      answers[field] = String(selected.value);
       score += pts;
-
-      if (pts > 0) {
-        reasons.push(`${field.prompt}: ${label} (+${pts} ${pts === 1 ? "point" : "points"})`);
-      }
-
-      if (field.name === "cracks" && label === "Wide cracks or sinking") {
-        wideCracksOverride = true;
-      }
     }
 
+    const wideCracksOverride = answers.cracks === "4";
     let riskLevel = "Low";
     if (wideCracksOverride) {
       riskLevel = "High";
-      if (score <= 10) {
-        reasons.push("Automatic High Risk rule: wide cracks or sinking were reported.");
-      }
     } else if (score >= 11) {
       riskLevel = "High";
     } else if (score >= 6) {
       riskLevel = "Medium";
     }
 
-    if (reasons.length === 0) {
-      reasons.push("No risk factors added points in this observation.");
-    }
-
-    return {
-      report: {
-        id: `rep_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-        locationName,
-        checkDate,
-        score,
-        riskLevel,
-        reasons,
-        suggestedAction: SUGGESTED_ACTIONS[riskLevel],
-        photoDataUrl: state.compressedPhotoDataUrl || null,
-        createdAt: new Date().toISOString()
-      }
+    const report = {
+      id: `rep_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      locationName,
+      checkDate,
+      score,
+      riskLevel,
+      answers,
+      reasons: [],
+      suggestedAction: dict.result.actions[riskLevel],
+      photoDataUrl: state.compressedPhotoDataUrl || null,
+      createdAt: new Date().toISOString()
     };
+    report.reasons = buildLocalizedReasons(report);
+
+    return { report };
   }
 
-  function renderResult(report, isSavedView) {
+  function renderResult(report, isSavedView, keepLetterState = false) {
+    const dict = t();
     state.currentReport = report;
     state.viewingSavedId = isSavedView ? report.id : null;
 
@@ -262,10 +363,10 @@
     resultScore.textContent = `${report.score} / 18`;
 
     const levelLower = report.riskLevel.toLowerCase();
-    resultRiskBadge.textContent = `${report.riskLevel.toUpperCase()} RISK`;
+    resultRiskBadge.textContent = dict.result.riskBadges[report.riskLevel] || `${report.riskLevel.toUpperCase()} RISK`;
     resultRiskBadge.className = `risk-badge risk-${levelLower}`;
 
-    resultLevelText.textContent = report.riskLevel;
+    resultLevelText.textContent = dict.result.riskNames[report.riskLevel] || report.riskLevel;
     resultLevelText.className = `score-value text-${levelLower}`;
 
     if (report.photoDataUrl) {
@@ -276,31 +377,46 @@
       resultPhotoWrap.hidden = true;
     }
 
+    const localizedReasons = buildLocalizedReasons(report);
     resultReasons.innerHTML = "";
-    report.reasons.forEach((reason) => {
+    localizedReasons.forEach((reason) => {
       const li = document.createElement("li");
       li.textContent = reason;
       resultReasons.appendChild(li);
     });
 
-    resultAction.textContent = report.suggestedAction;
+    resultAction.textContent = dict.result.actions[report.riskLevel] || report.suggestedAction;
 
-    saveStatusMsg.hidden = true;
-    saveStatusMsg.textContent = "";
-    saveStatusMsg.className = "alert-box";
+    if (!keepLetterState) {
+      saveStatusMsg.hidden = true;
+      saveStatusMsg.textContent = "";
+      saveStatusMsg.className = "alert-box";
+      state.letterOpen = false;
+      state.letterEdited = false;
+      letterSection.hidden = true;
+      letterCopyMsg.hidden = true;
+      letterTextarea.value = "";
+      letterPrintView.textContent = "";
+    } else if (state.letterOpen && !state.letterEdited) {
+      const draft = buildComplaintLetterText(report);
+      letterTextarea.value = draft;
+      letterPrintView.textContent = draft;
+    }
 
     if (isSavedView) {
       btnSaveReport.hidden = true;
       btnBackSaved.hidden = false;
     } else {
       btnSaveReport.hidden = false;
-      btnSaveReport.disabled = false;
-      btnSaveReport.textContent = "Save Report";
+      const alreadySaved = getSavedReports().some((r) => r.id === report.id);
+      btnSaveReport.disabled = alreadySaved;
+      btnSaveReport.textContent = alreadySaved ? dict.result.savedBtn : dict.result.saveBtn;
       btnBackSaved.hidden = true;
     }
   }
 
   function renderSavedReports() {
+    const dict = t();
     const reports = getSavedReports();
     deleteConfirmBanner.hidden = true;
     state.pendingDeleteId = null;
@@ -309,7 +425,7 @@
     if (reports.length === 0) {
       const empty = document.createElement("p");
       empty.className = "muted-note";
-      empty.textContent = "No saved reports yet. Check a road and click Save Report to store it here.";
+      empty.textContent = dict.saved.emptyText;
       savedReportsList.appendChild(empty);
       return;
     }
@@ -326,7 +442,7 @@
 
       const meta = document.createElement("div");
       meta.className = "saved-item-meta";
-      meta.textContent = `Date: ${report.checkDate} • Score: ${report.score}/18`;
+      meta.textContent = `${dict.saved.dateLabel}: ${report.checkDate} • ${dict.saved.scoreLabel}: ${report.score}/18`;
 
       info.appendChild(title);
       info.appendChild(meta);
@@ -336,12 +452,12 @@
 
       const pill = document.createElement("span");
       pill.className = `risk-pill risk-${report.riskLevel.toLowerCase()}`;
-      pill.textContent = report.riskLevel;
+      pill.textContent = dict.result.riskNames[report.riskLevel] || report.riskLevel;
 
       const viewBtn = document.createElement("button");
       viewBtn.type = "button";
       viewBtn.className = "btn btn-secondary btn-small";
-      viewBtn.textContent = "View";
+      viewBtn.textContent = dict.saved.viewBtn;
       viewBtn.addEventListener("click", () => {
         renderResult(report, true);
         showPage("result");
@@ -350,10 +466,13 @@
       const delBtn = document.createElement("button");
       delBtn.type = "button";
       delBtn.className = "btn btn-danger btn-small";
-      delBtn.textContent = "Delete";
+      delBtn.textContent = dict.saved.deleteBtn;
       delBtn.addEventListener("click", () => {
         state.pendingDeleteId = report.id;
-        deleteConfirmText.textContent = `Delete saved report for "${report.locationName}" (${report.checkDate})? This cannot be undone.`;
+        deleteConfirmText.textContent = formatStr(dict.saved.deleteConfirmText, {
+          location: report.locationName,
+          date: report.checkDate
+        });
         deleteConfirmBanner.hidden = false;
         deleteConfirmBanner.scrollIntoView({ behavior: "auto", block: "nearest" });
       });
@@ -369,6 +488,12 @@
   }
 
   // Event listeners
+  langButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setLanguage(btn.dataset.lang);
+    });
+  });
+
   navToggle.addEventListener("click", () => {
     const expanded = mainNav.classList.toggle("open");
     navToggle.setAttribute("aria-expanded", String(expanded));
@@ -405,12 +530,12 @@
       const compressed = await compressImageFile(file);
       state.compressedPhotoDataUrl = compressed;
       photoPreviewImg.src = compressed;
-      const approxKb = Math.round((compressed.length * 3) / 4 / 1024);
-      photoInfoText.textContent = `Compressed preview (~${approxKb} KB).`;
+      state.photoApproxKb = Math.round((compressed.length * 3) / 4 / 1024);
+      photoInfoText.textContent = formatStr(t().check.photoCompressedInfo, { kb: state.photoApproxKb });
       photoPreviewWrap.hidden = false;
     } catch (err) {
       clearPhotoSelection();
-      formError.textContent = err.message || "Could not process the selected photo.";
+      formError.textContent = err.message || t().check.errPhoto;
       formError.hidden = false;
     }
   });
@@ -443,11 +568,12 @@
 
   btnSaveReport.addEventListener("click", () => {
     if (!state.currentReport) return;
+    const dict = t();
 
     const reports = getSavedReports();
     const alreadySaved = reports.some((r) => r.id === state.currentReport.id);
     if (alreadySaved) {
-      saveStatusMsg.textContent = "This report is already saved.";
+      saveStatusMsg.textContent = dict.result.alreadySavedMsg;
       saveStatusMsg.className = "alert-box alert-success";
       saveStatusMsg.hidden = false;
       return;
@@ -456,11 +582,11 @@
     const updated = [state.currentReport, ...reports];
     const result = persistReports(updated);
     if (result.ok) {
-      saveStatusMsg.textContent = "Report saved to Saved Reports on this device.";
+      saveStatusMsg.textContent = dict.result.savedSuccessMsg;
       saveStatusMsg.className = "alert-box alert-success";
       saveStatusMsg.hidden = false;
       btnSaveReport.disabled = true;
-      btnSaveReport.textContent = "Saved";
+      btnSaveReport.textContent = dict.result.savedBtn;
     } else {
       saveStatusMsg.textContent = result.message;
       saveStatusMsg.className = "alert-box alert-error";
@@ -469,7 +595,69 @@
   });
 
   btnPrintReport.addEventListener("click", () => {
+    document.body.classList.remove("printing-letter");
     window.print();
+  });
+
+  btnCreateLetter.addEventListener("click", () => {
+    if (!state.currentReport) return;
+    if (!state.letterOpen || !state.letterEdited) {
+      const draft = buildComplaintLetterText(state.currentReport);
+      letterTextarea.value = draft;
+      letterPrintView.textContent = draft;
+      state.letterEdited = false;
+    }
+    state.letterOpen = true;
+    letterCopyMsg.hidden = true;
+    letterSection.hidden = false;
+    letterSection.scrollIntoView({ behavior: "auto", block: "nearest" });
+  });
+
+  letterTextarea.addEventListener("input", () => {
+    state.letterEdited = true;
+    letterPrintView.textContent = letterTextarea.value;
+  });
+
+  btnCopyLetter.addEventListener("click", async () => {
+    const dict = t();
+    const text = letterTextarea.value;
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+
+    if (!copied) {
+      try {
+        letterTextarea.focus();
+        letterTextarea.select();
+        copied = document.execCommand("copy");
+      } catch {
+        copied = false;
+      }
+    }
+
+    letterCopyMsg.textContent = copied ? dict.letter.copiedMsg : dict.letter.copyFailMsg;
+    letterCopyMsg.className = copied ? "alert-box alert-success no-print" : "alert-box alert-error no-print";
+    letterCopyMsg.hidden = false;
+  });
+
+  btnPrintLetter.addEventListener("click", () => {
+    letterPrintView.textContent = letterTextarea.value;
+    document.body.classList.add("printing-letter");
+    window.print();
+    setTimeout(() => {
+      document.body.classList.remove("printing-letter");
+    }, 300);
+  });
+
+  btnCloseLetter.addEventListener("click", () => {
+    state.letterOpen = false;
+    letterSection.hidden = true;
   });
 
   btnNewCheck.addEventListener("click", () => {
@@ -496,6 +684,10 @@
     deleteConfirmBanner.hidden = true;
   });
 
+  window.addEventListener("afterprint", () => {
+    document.body.classList.remove("printing-letter");
+  });
+
   window.addEventListener("hashchange", () => {
     const hashKey = window.location.hash.replace(/^#/, "");
     if (ROUTES[hashKey]) {
@@ -509,6 +701,8 @@
 
   // Initialize
   dateInput.value = getTodayISO();
+  setLanguage(getSavedLanguage());
+
   const initialHash = window.location.hash.replace(/^#/, "");
   if (ROUTES[initialHash] && initialHash !== "result") {
     showPage(initialHash);

@@ -87,6 +87,41 @@ p {
   text-decoration: none;
 }
 
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lang-switch {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background-color: var(--bg);
+}
+
+.lang-btn {
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.85rem;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.lang-btn:last-child {
+  border-right: 0;
+}
+
+.lang-btn.active {
+  background-color: var(--navy);
+  color: #FFFFFF;
+  font-weight: bold;
+}
+
 .nav-toggle {
   display: none;
   background: var(--bg);
@@ -274,7 +309,8 @@ p {
 
 input[type="text"],
 input[type="date"],
-input[type="file"] {
+input[type="file"],
+.letter-textarea {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--border);
@@ -286,9 +322,25 @@ input[type="file"] {
 }
 
 input[type="text"]:focus,
-input[type="date"]:focus {
+input[type="date"]:focus,
+.letter-textarea:focus {
   outline: 2px solid var(--navy);
   outline-offset: 1px;
+}
+
+.letter-textarea {
+  line-height: 1.55;
+  resize: vertical;
+  min-height: 320px;
+}
+
+.letter-print-only {
+  display: none;
+  white-space: pre-wrap;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0;
 }
 
 .photo-preview-wrap {
@@ -709,5 +761,23 @@ input[type="date"]:focus {
 
   .card {
     border: 1px solid #888888;
+  }
+
+  body:not(.printing-letter) .letter-card {
+    display: none !important;
+  }
+
+  body.printing-letter .result-card {
+    display: none !important;
+  }
+
+  body.printing-letter .letter-card {
+    margin-top: 0;
+    border: 0;
+    padding: 0;
+  }
+
+  body.printing-letter .letter-print-only {
+    display: block;
   }
 }

@@ -10,9 +10,19 @@
     check: "page-check",
     result: "page-result",
     saved: "page-saved",
+    map: "page-map",
     "how-it-works": "page-how-it-works",
     about: "page-about"
   };
+
+  const RISK_COLORS = {
+    Low: "#2E7D32",
+    Medium: "#B7791F",
+    High: "#B3261E"
+  };
+
+  const DEFAULT_MAP_CENTER = [22.5726, 88.3639];
+  const DEFAULT_MAP_ZOOM = 6;
 
   const FIELD_ORDER = ["distance", "slope", "cracks", "washout", "protection", "rain", "vehicles"];
 
@@ -28,7 +38,12 @@
     compareOpen: false,
     compareSpotKey: null,
     compareBeforeId: null,
-    compareAfterId: null
+    compareAfterId: null,
+    selectedCoords: null,
+    pickerMap: null,
+    pickerMarker: null,
+    spotsMap: null,
+    spotsLayer: null
   };
 
   // DOM references
@@ -46,6 +61,12 @@
   const photoPreviewImg = document.getElementById("photo-preview-img");
   const photoInfoText = document.getElementById("photo-info-text");
   const btnRemovePhoto = document.getElementById("btn-remove-photo");
+  const btnUseGps = document.getElementById("btn-use-gps");
+  const btnClearCoords = document.getElementById("btn-clear-coords");
+  const coordsStatus = document.getElementById("coords-status");
+  const pickerMapEl = document.getElementById("picker-map");
+  const spotsMapEl = document.getElementById("spots-map");
+  const mapStatusNote = document.getElementById("map-status-note");
   const formError = document.getElementById("form-error");
 
   const resultMeta = document.getElementById("result-meta");
@@ -159,6 +180,158 @@
     } else if (state.compareOpen) {
       renderComparisonSection();
     }
+
+    updateCoordsDisplay();
+
+    if (document.getElementById("page-map").classList.contains("active")) {
+      renderSpotsMap();
+    }
+  }
+
+  function updateCoordsDisplay() {
+    const dict = t();
+    if (state.selectedCoords) {
+      const latStr = state.selectedCoords.lat.toFixed(5);
+      const lngStr = state.selectedCoords.lng.toFixed(5);
+      coordsStatus.textContent = formatStr(dict.check.coordsSet, { lat: latStr, lng: lngStr });
+      btnClearCoords.hidden = false;
+    } else {
+      coordsStatus.textContent = dict.check.coordsNone;
+      btnClearCoords.hidden = true;
+    }
+  }
+
+  function setPickerCoords(lat, lng, panMap = true) {
+    state.selectedCoords = { lat: Number(lat), lng: Number(lng) };
+    updateCoordsDisplay();
+    if (window.L && state.pickerMap) {
+      if (state.pickerMarker) {
+        state.pickerMarker.setLatLng([lat, lng]);
+      } else {
+        state.pickerMarker = window.L.circleMarker([lat, lng], {
+          radius: 8,
+          fillColor: "#1F3A5F",
+          color: "#FFFFFF",
+          weight: 2,
+          fillOpacity: 0.95
+        }).addTo(state.pickerMap);
+      }
+      if (panMap) {
+        state.pickerMap.setView([lat, lng], Math.max(state.pickerMap.getZoom(), 14));
+      }
+    }
+  }
+
+  function clearPickerCoords() {
+    state.selectedCoords = null;
+    updateCoordsDisplay();
+    if (window.L && state.pickerMap && state.pickerMarker) {
+      state.pickerMap.removeLayer(state.pickerMarker);
+      state.pickerMarker = null;
+    }
+  }
+
+  function ensurePickerMap() {
+    if (!window.L || !pickerMapEl) return;
+    if (!state.pickerMap) {
+      state.pickerMap = window.L.map(pickerMapEl).setView(DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM);
+      window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(state.pickerMap);
+      state.pickerMap.on("click", (e) => {
+        setPickerCoords(e.latlng.lat, e.latlng.lng, false);
+      });
+    }
+    setTimeout(() => {
+      if (state.pickerMap) state.pickerMap.invalidateSize();
+    }, 50);
+  }
+
+  function renderSpotsMap() {
+    const dict = t();
+    if (!spotsMapEl) return;
+
+    const groups = groupReportsBySpot(getSavedReports());
+    const mappedSpots = [];
+
+    groups.forEach((g) => {
+      const latest = g.inspections[0];
+      if (!latest) return;
+      // Use latest inspection's coordinates, or fallback to latest coordinates recorded for this spot
+      const withCoords = g.inspections.find(
+        (r) => typeof r.lat === "number" && typeof r.lng === "number"
+      );
+      if (withCoords) {
+        mappedSpots.push({
+          report: latest,
+          lat: withCoords.lat,
+          lng: withCoords.lng
+        });
+      }
+    });
+
+    if (mappedSpots.length === 0) {
+      mapStatusNote.textContent = dict.map.emptyNote;
+    } else {
+      mapStatusNote.textContent = formatStr(dict.map.countNote, { count: mappedSpots.length });
+    }
+
+    if (!window.L) {
+      mapStatusNote.textContent = dict.map.unavailableNote;
+      return;
+    }
+
+    if (!state.spotsMap) {
+      state.spotsMap = window.L.map(spotsMapEl).setView(DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM);
+      window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(state.spotsMap);
+      state.spotsLayer = window.L.layerGroup().addTo(state.spotsMap);
+    }
+
+    state.spotsLayer.clearLayers();
+    const bounds = [];
+
+    mappedSpots.forEach(({ report, lat, lng }) => {
+      const color = RISK_COLORS[report.riskLevel] || RISK_COLORS.Low;
+      const riskName = dict.result.riskNames[report.riskLevel] || report.riskLevel;
+      const labelText = `${report.locationName} (${riskName} ${report.score}/18)`;
+
+      const marker = window.L.circleMarker([lat, lng], {
+        radius: 9,
+        fillColor: color,
+        color: "#FFFFFF",
+        weight: 2,
+        fillOpacity: 0.95
+      });
+
+      marker.bindTooltip(labelText, {
+        permanent: true,
+        direction: "top",
+        offset: [0, -8],
+        className: "map-spot-label"
+      });
+
+      marker.on("click", () => {
+        renderResult(report, true);
+        showPage("result");
+      });
+
+      marker.addTo(state.spotsLayer);
+      bounds.push([lat, lng]);
+    });
+
+    setTimeout(() => {
+      if (!state.spotsMap) return;
+      state.spotsMap.invalidateSize();
+      if (bounds.length === 1) {
+        state.spotsMap.setView(bounds[0], 14);
+      } else if (bounds.length > 1) {
+        state.spotsMap.fitBounds(bounds, { padding: [36, 36] });
+      }
+    }, 50);
   }
 
   function showPage(routeKey) {
@@ -183,6 +356,10 @@
 
     if (targetKey === "saved") {
       renderSavedReports();
+    } else if (targetKey === "check") {
+      ensurePickerMap();
+    } else if (targetKey === "map") {
+      renderSpotsMap();
     }
 
     if (window.location.hash !== `#${targetKey}`) {
@@ -362,6 +539,8 @@
       reasons: [],
       suggestedAction: dict.result.actions[riskLevel],
       photoDataUrl: state.compressedPhotoDataUrl || null,
+      lat: state.selectedCoords ? state.selectedCoords.lat : null,
+      lng: state.selectedCoords ? state.selectedCoords.lng : null,
       createdAt: new Date().toISOString()
     };
     report.reasons = buildLocalizedReasons(report);
@@ -374,7 +553,10 @@
     state.currentReport = report;
     state.viewingSavedId = isSavedView ? report.id : null;
 
-    resultMeta.textContent = `${report.locationName} • ${report.checkDate}`;
+    resultMeta.textContent =
+      typeof report.lat === "number" && typeof report.lng === "number"
+        ? `${report.locationName} • ${report.checkDate} • ${report.lat.toFixed(5)}, ${report.lng.toFixed(5)}`
+        : `${report.locationName} • ${report.checkDate}`;
     resultScore.textContent = `${report.score} / 18`;
 
     const levelLower = report.riskLevel.toLowerCase();
@@ -857,10 +1039,31 @@
 
   btnRemovePhoto.addEventListener("click", clearPhotoSelection);
 
+  btnUseGps.addEventListener("click", () => {
+    const dict = t();
+    if (!navigator.geolocation) {
+      coordsStatus.textContent = dict.check.gpsUnsupported;
+      return;
+    }
+    coordsStatus.textContent = dict.check.gpsLocating;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setPickerCoords(pos.coords.latitude, pos.coords.longitude, true);
+      },
+      () => {
+        coordsStatus.textContent = dict.check.gpsError;
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  });
+
+  btnClearCoords.addEventListener("click", clearPickerCoords);
+
   document.getElementById("btn-reset-form").addEventListener("click", () => {
     setTimeout(() => {
       dateInput.value = getTodayISO();
       clearPhotoSelection();
+      clearPickerCoords();
       formError.hidden = true;
     }, 0);
   });
@@ -979,6 +1182,7 @@
     form.reset();
     dateInput.value = getTodayISO();
     clearPhotoSelection();
+    clearPickerCoords();
     formError.hidden = true;
     showPage("check");
   });

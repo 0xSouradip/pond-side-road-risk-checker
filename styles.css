@@ -1042,6 +1042,67 @@ tr.row-better td {
   margin: 0;
 }
 
+/* Team Section */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.team-card {
+  background-color: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 20px 16px;
+  text-align: center;
+}
+
+.team-photo-wrap {
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid var(--leaf-green);
+  background-color: var(--surface);
+}
+
+.team-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.team-photo-souradip {
+  object-position: center 22%;
+}
+
+.team-photo-angshu {
+  object-position: center 20%;
+}
+
+.team-photo-sneha {
+  object-position: center 15%;
+}
+
+.team-card h3 {
+  margin-bottom: 4px;
+}
+
+.team-role {
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: var(--earth-brown);
+  margin-bottom: 8px;
+}
+
+.team-card .muted-note {
+  margin-bottom: 0;
+  font-size: 0.9rem;
+}
+
 /* Responsive */
 @media (max-width: 720px) {
   .nav-toggle {
@@ -1081,6 +1142,7 @@ tr.row-better td {
   }
 
   .steps-grid,
+  .team-grid,
   .form-row.two-col,
   .options-list.two-col,
   .options-grid-3,

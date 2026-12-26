@@ -1045,7 +1045,7 @@ tr.row-better td {
 /* Team Section */
 .team-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -1085,6 +1085,10 @@ tr.row-better td {
 
 .team-photo-sneha {
   object-position: center 15%;
+}
+
+.team-photo-monomoy {
+  object-position: center 20%;
 }
 
 .team-card h3 {

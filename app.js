@@ -22,7 +22,8 @@
   const DEFAULT_MAP_CENTER = [22.5726, 88.3639];
   const DEFAULT_MAP_ZOOM = 6;
 
-  const FIELD_ORDER = ["distance", "slope", "cracks", "washout", "protection", "rain", "vehicles"];
+  const MAX_SCORE = 19;
+  const FIELD_ORDER = ["distance", "slope", "cracks", "washout", "protection", "rain", "vehicles", "pavement"];
 
   const PROMPTS = {
     distance: "Road edge to water",
@@ -31,7 +32,8 @@
     washout: "Soil washed away at bank bottom",
     protection: "Bank protection",
     rain: "Recent heavy rain",
-    vehicles: "Heavy vehicles use the road"
+    vehicles: "Heavy vehicles use the road",
+    pavement: "Pavement type"
   };
 
   const OPTIONS = {
@@ -41,7 +43,8 @@
     washout: { "0": "No", "3": "Yes" },
     protection: { "0": "Good", "1": "Damaged", "2": "None" },
     rain: { "0": "No", "2": "Yes" },
-    vehicles: { "0": "No", "1": "Yes" }
+    vehicles: { "0": "No", "1": "Yes" },
+    pavement: { "0": "Rigid (Concrete)", "1": "Flexible (Bitumen / Gravel)" }
   };
 
   const SUGGESTED_ACTIONS = {
@@ -256,7 +259,7 @@
 
     mappedSpots.forEach(({ report, lat, lng }) => {
       const color = RISK_COLORS[report.riskLevel] || RISK_COLORS.Low;
-      const labelText = `${report.locationName} (${report.riskLevel} ${report.score}/18)`;
+      const labelText = `${report.locationName} (${report.riskLevel} ${report.score}/${MAX_SCORE})`;
 
       const marker = window.L.circleMarker([lat, lng], {
         radius: 9,
@@ -517,6 +520,7 @@
 
     const reasons = [];
     for (const field of FIELD_ORDER) {
+      if (report.answers[field] === undefined) continue;
       const val = String(report.answers[field]);
       const pts = Number(val);
       if (pts > 0) {
@@ -554,7 +558,7 @@ Respected Sir/Madam,
 
 I am writing to draw your attention to the condition of the pond-side road at ${report.locationName}, observed on ${report.checkDate}.
 
-During a visual road-edge check, the site was rated as ${report.riskLevel} Risk (Score: ${report.score}/18). The following problems were observed:
+During a visual road-edge check, the site was rated as ${report.riskLevel} Risk (Score: ${report.score}/${MAX_SCORE}). The following problems were observed:
 ${problemsList}
 
 If not inspected and stabilized in time, the road edge may crack further or collapse into the pond, putting pedestrians and vehicles at risk.
@@ -634,7 +638,7 @@ Yours faithfully,
       typeof report.lat === "number" && typeof report.lng === "number"
         ? `${report.locationName} • ${report.checkDate} • ${report.lat.toFixed(5)}, ${report.lng.toFixed(5)}`
         : `${report.locationName} • ${report.checkDate}`;
-    resultScore.textContent = `${report.score} / 18`;
+    resultScore.textContent = `${report.score} / ${MAX_SCORE}`;
 
     const levelLower = report.riskLevel.toLowerCase();
     resultRiskBadge.textContent = `${report.riskLevel.toUpperCase()} RISK`;
@@ -721,7 +725,7 @@ Yours faithfully,
   }
 
   function formatInspectionOptionLabel(rep) {
-    return `${rep.checkDate} — ${rep.score}/18 (${rep.riskLevel})`;
+    return `${rep.checkDate} — ${rep.score}/${MAX_SCORE} (${rep.riskLevel})`;
   }
 
   function renderComparisonSection() {
@@ -786,13 +790,13 @@ Yours faithfully,
     let scoreLine = "";
     let scoreClass = "";
     if (scoreDiff > 0) {
-      scoreLine = `Score increased by +${scoreDiff} (${beforeRep.score}/18 → ${afterRep.score}/18) — Worse`;
+      scoreLine = `Score increased by +${scoreDiff} (${beforeRep.score}/${MAX_SCORE} → ${afterRep.score}/${MAX_SCORE}) — Worse`;
       scoreClass = "text-high";
     } else if (scoreDiff < 0) {
-      scoreLine = `Score decreased by -${Math.abs(scoreDiff)} (${beforeRep.score}/18 → ${afterRep.score}/18) — Better`;
+      scoreLine = `Score decreased by -${Math.abs(scoreDiff)} (${beforeRep.score}/${MAX_SCORE} → ${afterRep.score}/${MAX_SCORE}) — Better`;
       scoreClass = "text-low";
     } else {
-      scoreLine = `Score unchanged (${beforeRep.score}/18 → ${afterRep.score}/18)`;
+      scoreLine = `Score unchanged (${beforeRep.score}/${MAX_SCORE} → ${afterRep.score}/${MAX_SCORE})`;
     }
 
     compareSummaryBox.innerHTML = "";
@@ -821,7 +825,7 @@ Yours faithfully,
 
       const meta = document.createElement("p");
       meta.className = "muted-note";
-      meta.textContent = `Date: ${rep.checkDate} • Score: ${rep.score}/18`;
+      meta.textContent = `Date: ${rep.checkDate} • Score: ${rep.score}/${MAX_SCORE}`;
 
       const pill = document.createElement("span");
       pill.className = `risk-pill risk-${rep.riskLevel.toLowerCase()}`;
@@ -872,35 +876,41 @@ Yours faithfully,
 
     const tbody = document.createElement("tbody");
     FIELD_ORDER.forEach((field) => {
-      const bVal = String(beforeRep.answers[field]);
-      const aVal = String(afterRep.answers[field]);
-      const bPts = Number(bVal);
-      const aPts = Number(aVal);
+      const hasB = beforeRep.answers[field] !== undefined;
+      const hasA = afterRep.answers[field] !== undefined;
+      const bVal = hasB ? String(beforeRep.answers[field]) : null;
+      const aVal = hasA ? String(afterRep.answers[field]) : null;
+      const bPts = hasB ? Number(bVal) : null;
+      const aPts = hasA ? Number(aVal) : null;
 
-      const bLabel = (OPTIONS[field] && OPTIONS[field][bVal]) || bVal;
-      const aLabel = (OPTIONS[field] && OPTIONS[field][aVal]) || aVal;
+      const bLabel = hasB ? ((OPTIONS[field] && OPTIONS[field][bVal]) || bVal) : "Not recorded";
+      const aLabel = hasA ? ((OPTIONS[field] && OPTIONS[field][aVal]) || aVal) : "Not recorded";
 
       const tr = document.createElement("tr");
       let statusText = "Same";
       let badgeClass = "diff-same";
-      if (aPts > bPts) {
-        statusText = "Worse";
-        badgeClass = "diff-worse";
-        tr.className = "row-worse";
-      } else if (aPts < bPts) {
-        statusText = "Better";
-        badgeClass = "diff-better";
-        tr.className = "row-better";
+      if (hasB && hasA) {
+        if (aPts > bPts) {
+          statusText = "Worse";
+          badgeClass = "diff-worse";
+          tr.className = "row-worse";
+        } else if (aPts < bPts) {
+          statusText = "Better";
+          badgeClass = "diff-better";
+          tr.className = "row-better";
+        }
+      } else {
+        statusText = "N/A";
       }
 
       const tdQ = document.createElement("td");
       tdQ.textContent = PROMPTS[field] || field;
 
       const tdB = document.createElement("td");
-      tdB.textContent = `${bLabel} (${bPts})`;
+      tdB.textContent = hasB ? `${bLabel} (${bPts})` : bLabel;
 
       const tdA = document.createElement("td");
-      tdA.textContent = `${aLabel} (${aPts})`;
+      tdA.textContent = hasA ? `${aLabel} (${aPts})` : aLabel;
 
       const tdC = document.createElement("td");
       const badge = document.createElement("span");
@@ -1011,7 +1021,7 @@ Yours faithfully,
 
         const meta = document.createElement("div");
         meta.className = "saved-item-meta";
-        meta.textContent = `Date: ${report.checkDate} • Score: ${report.score}/18`;
+        meta.textContent = `Date: ${report.checkDate} • Score: ${report.score}/${MAX_SCORE}`;
         info.appendChild(meta);
 
         const actions = document.createElement("div");

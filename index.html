@@ -160,7 +160,7 @@
             <article class="card step-card">
               <div class="step-number">Step 2</div>
               <h3>Enter</h3>
-              <p>Fill in the seven field questions, add a location name, and attach an optional photo or map pin for your record.</p>
+              <p>Fill in the eight field questions, add a location name, and attach an optional photo or map pin for your record.</p>
             </article>
             <article class="card step-card">
               <div class="step-number">Step 3</div>
@@ -240,7 +240,7 @@
           </div>
           <!-- Leaf-shaped progress markers -->
           <div class="leaf-progress-wrap" aria-label="Question completion progress">
-            <span class="leaf-progress-label" id="leaf-progress-text">0 / 7 answered</span>
+            <span class="leaf-progress-label" id="leaf-progress-text">0 / 8 answered</span>
             <div class="leaf-markers" id="leaf-markers">
               <svg viewBox="0 0 24 24" class="leaf-marker" data-q="distance" aria-hidden="true"><path d="M19 3C11 3 5 9 5 17c0 1.5.4 2.8 1 4 1.2.6 2.5 1 4 1 8 0 14-6 14-14 0-1.8-.4-3.5-1-5-1.3-.3-2.6 0-4 0z" /></svg>
               <svg viewBox="0 0 24 24" class="leaf-marker" data-q="slope" aria-hidden="true"><path d="M19 3C11 3 5 9 5 17c0 1.5.4 2.8 1 4 1.2.6 2.5 1 4 1 8 0 14-6 14-14 0-1.8-.4-3.5-1-5-1.3-.3-2.6 0-4 0z" /></svg>
@@ -249,6 +249,7 @@
               <svg viewBox="0 0 24 24" class="leaf-marker" data-q="protection" aria-hidden="true"><path d="M19 3C11 3 5 9 5 17c0 1.5.4 2.8 1 4 1.2.6 2.5 1 4 1 8 0 14-6 14-14 0-1.8-.4-3.5-1-5-1.3-.3-2.6 0-4 0z" /></svg>
               <svg viewBox="0 0 24 24" class="leaf-marker" data-q="rain" aria-hidden="true"><path d="M19 3C11 3 5 9 5 17c0 1.5.4 2.8 1 4 1.2.6 2.5 1 4 1 8 0 14-6 14-14 0-1.8-.4-3.5-1-5-1.3-.3-2.6 0-4 0z" /></svg>
               <svg viewBox="0 0 24 24" class="leaf-marker" data-q="vehicles" aria-hidden="true"><path d="M19 3C11 3 5 9 5 17c0 1.5.4 2.8 1 4 1.2.6 2.5 1 4 1 8 0 14-6 14-14 0-1.8-.4-3.5-1-5-1.3-.3-2.6 0-4 0z" /></svg>
+              <svg viewBox="0 0 24 24" class="leaf-marker" data-q="pavement" aria-hidden="true"><path d="M19 3C11 3 5 9 5 17c0 1.5.4 2.8 1 4 1.2.6 2.5 1 4 1 8 0 14-6 14-14 0-1.8-.4-3.5-1-5-1.3-.3-2.6 0-4 0z" /></svg>
             </div>
           </div>
         </div>
@@ -452,6 +453,69 @@
             </div>
           </fieldset>
 
+          <!-- Question 8 -->
+          <fieldset class="question-block notebook-page">
+            <legend>8. Pavement type (Flexible or Rigid) <span class="required-mark">*</span></legend>
+            <p class="help-text">Look at the road surface: is it a flexible bitumen/gravel road or a rigid concrete slab?</p>
+            <div class="options-list two-col">
+              <label class="option-card slope-card">
+                <input type="radio" name="pavement" value="1" data-label="Flexible (Bitumen / Gravel)" required />
+                <svg viewBox="0 0 220 105" class="slope-svg" role="img" aria-label="Flexible pavement diagram showing thin asphalt surface, base layer, subgrade, and concentrated downward load">
+                  <rect x="0" y="0" width="220" height="105" fill="#FBF6E9" />
+                  <!-- Subgrade -->
+                  <rect x="12" y="68" width="196" height="27" fill="#DFC9AE" stroke="#8B5E3C" stroke-width="1.2" />
+                  <!-- Granular Base -->
+                  <rect x="12" y="48" width="196" height="20" fill="#C9BEA8" stroke="#8B5E3C" stroke-width="1.2" />
+                  <circle cx="32" cy="58" r="2" fill="#6E492D" />
+                  <circle cx="58" cy="55" r="2.2" fill="#6E492D" />
+                  <circle cx="162" cy="60" r="2" fill="#6E492D" />
+                  <circle cx="188" cy="56" r="2.2" fill="#6E492D" />
+                  <!-- Flexible Asphalt Surface -->
+                  <rect x="12" y="36" width="196" height="12" fill="#3B423E" stroke="#12372A" stroke-width="1.2" />
+                  <!-- Wheel Load Arrow -->
+                  <line x1="110" y1="10" x2="110" y2="30" stroke="#B3261E" stroke-width="2.5" />
+                  <polygon points="110,34 105,26 115,26" fill="#B3261E" />
+                  <!-- Concentrated Load Transfer -->
+                  <line x1="110" y1="40" x2="98" y2="86" stroke="#B3261E" stroke-width="1.5" stroke-dasharray="3,2" />
+                  <line x1="110" y1="40" x2="110" y2="88" stroke="#B3261E" stroke-width="1.5" stroke-dasharray="3,2" />
+                  <line x1="110" y1="40" x2="122" y2="86" stroke="#B3261E" stroke-width="1.5" stroke-dasharray="3,2" />
+                  <!-- Labels -->
+                  <text x="20" y="45" font-family="Arial, sans-serif" font-size="8.5" fill="#FBF6E9" font-weight="bold">Bitumen / Gravel</text>
+                  <text x="20" y="61" font-family="Arial, sans-serif" font-size="8.5" fill="#12372A" font-weight="bold">Base layer</text>
+                  <text x="20" y="85" font-family="Arial, sans-serif" font-size="8.5" fill="#5E432C" font-weight="bold">Subgrade soil</text>
+                </svg>
+                <span><strong>Flexible Pavement</strong><br />Bitumen, tar, or gravel; bends with soil and softens faster near wet banks</span>
+              </label>
+
+              <label class="option-card slope-card">
+                <input type="radio" name="pavement" value="0" data-label="Rigid (Concrete)" />
+                <svg viewBox="0 0 220 105" class="slope-svg" role="img" aria-label="Rigid pavement diagram showing thick concrete slab with joint, sub-base, subgrade, and wide load distribution">
+                  <rect x="0" y="0" width="220" height="105" fill="#FBF6E9" />
+                  <!-- Subgrade -->
+                  <rect x="12" y="72" width="196" height="23" fill="#DFC9AE" stroke="#8B5E3C" stroke-width="1.2" />
+                  <!-- Sub-base -->
+                  <rect x="12" y="56" width="196" height="16" fill="#C9BEA8" stroke="#8B5E3C" stroke-width="1.2" />
+                  <!-- Rigid Concrete Slab -->
+                  <rect x="12" y="34" width="196" height="22" fill="#D5D9D6" stroke="#12372A" stroke-width="1.4" />
+                  <!-- Slab Joint -->
+                  <line x1="168" y1="34" x2="168" y2="56" stroke="#526158" stroke-width="1.5" stroke-dasharray="3,2" />
+                  <!-- Wheel Load Arrow -->
+                  <line x1="110" y1="10" x2="110" y2="28" stroke="#12372A" stroke-width="2.5" />
+                  <polygon points="110,32 105,24 115,24" fill="#12372A" />
+                  <!-- Wide Slab Load Distribution -->
+                  <line x1="110" y1="40" x2="54" y2="86" stroke="#2E7D32" stroke-width="1.5" stroke-dasharray="3,2" />
+                  <line x1="110" y1="40" x2="110" y2="88" stroke="#2E7D32" stroke-width="1.5" stroke-dasharray="3,2" />
+                  <line x1="110" y1="40" x2="166" y2="86" stroke="#2E7D32" stroke-width="1.5" stroke-dasharray="3,2" />
+                  <!-- Labels -->
+                  <text x="20" y="48" font-family="Arial, sans-serif" font-size="8.5" fill="#12372A" font-weight="bold">Concrete slab</text>
+                  <text x="20" y="67" font-family="Arial, sans-serif" font-size="8.5" fill="#12372A" font-weight="bold">Sub-base</text>
+                  <text x="20" y="87" font-family="Arial, sans-serif" font-size="8.5" fill="#5E432C" font-weight="bold">Subgrade soil</text>
+                </svg>
+                <span><strong>Rigid Pavement</strong><br />Concrete (PCC) slab; spreads heavy loads over a wider area</span>
+              </label>
+            </div>
+          </fieldset>
+
           <div id="form-error" class="alert-box alert-error" role="alert" hidden></div>
 
           <div class="form-actions">
@@ -476,7 +540,7 @@
         <div class="score-summary">
           <div class="score-box">
             <span class="score-label">Total Score</span>
-            <span class="score-value" id="result-score">0 / 18</span>
+            <span class="score-value" id="result-score">0 / 19</span>
           </div>
           <div class="score-box">
             <span class="score-label">Risk Level</span>
@@ -655,7 +719,7 @@
       <div class="card journal-card">
         <h1 id="how-title">How It Works</h1>
         <p>
-          Pond-side Road Risk Checker uses seven observable field indicators to give a quick screening score out of 18.
+          Pond-side Road Risk Checker uses eight observable field indicators to give a quick screening score out of 19.
         </p>
 
         <h2>Scoring Table</h2>
@@ -704,6 +768,11 @@
                 <td>No = 0 | Yes = 1</td>
                 <td>1</td>
               </tr>
+              <tr>
+                <td>8. Pavement type (Flexible or Rigid)</td>
+                <td>Rigid (Concrete) = 0 | Flexible (Bitumen / Gravel) = 1</td>
+                <td>1</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -712,7 +781,7 @@
         <ul class="plain-list">
           <li><span class="dot dot-low"></span>0–5 points: Low Risk — Minor or no visible warning signs right now, though periodic checks after rain are still wise.</li>
           <li><span class="dot dot-medium"></span>6–10 points: Medium Risk — Noticeable stress factors present. Monitor closely and inform local authorities.</li>
-          <li><span class="dot dot-high"></span>11–18 points: High Risk — Strong signs of bank instability or road failure risk. Keep away from the edge and report immediately.</li>
+          <li><span class="dot dot-high"></span>11–19 points: High Risk — Strong signs of bank instability or road failure risk. Keep away from the edge and report immediately.</li>
           <li>Special Rule: Selecting Wide cracks or sinking always gives High Risk, even if the total score is 10 or below.</li>
         </ul>
 
